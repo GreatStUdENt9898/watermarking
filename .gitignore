@@ -1,0 +1,39 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environment & Credentials (NEVER commit secrets)
+.env
+*.env
+*.pem
+*.key
+*.pub
+secrets/
+.kaggle/
+kaggle.json
+
+# Datasets and checkpoints (large binary files)
+data/raw/
+checkpoints/
+benchmark_results/checkpoints/
+experiments/checkpoints/
+*.pth
+*.pt
+*.joblib
+
+# Processed artifacts (can be regenerated)
+data/visualizations/
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

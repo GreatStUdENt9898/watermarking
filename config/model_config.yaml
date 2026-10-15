@@ -1,0 +1,44 @@
+# U-Net Baseline Localization Model Configuration
+# Self-Authenticating Digital Images Using Invisible Watermarking and AI-Based Tamper Localization
+
+model:
+  architecture: "unet"
+  in_channels: 3
+  out_channels: 1
+  init_features: 32         # Base feature channel width (32, 64)
+  dropout_prob: 0.1
+  threshold: 0.5            # Threshold to convert probability to binary mask
+
+loss:
+  type: "bce_dice"          # Options: "bce_dice", "dice", "focal_tversky", "focal"
+  bce_weight: 0.5           # Alpha weight for BCE in BCE+Dice
+  dice_weight: 0.5          # Beta weight for Dice in BCE+Dice
+  smooth: 1.0               # Laplace smoothing factor for Dice
+  focal_gamma: 2.0          # Focusing parameter for Focal Loss
+  focal_alpha: 0.75         # Class weighting factor for Focal Loss
+
+training:
+  batch_size: 2             # Small batch size suitable for local CPU / 4GB GPU
+  epochs: 5                 # Configurable number of training epochs
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  lr_scheduler: "plateau"   # Options: "plateau", "step", "cosine", "none"
+  lr_patience: 2            # Epochs without improvement before LR reduction
+  lr_factor: 0.5            # Multiplicative factor of LR reduction
+  min_lr: 0.00001
+  early_stopping: true
+  early_stopping_patience: 4
+  early_stopping_metric: "val_loss"  # Options: "val_loss", "val_f1"
+  early_stopping_mode: "min"         # "min" for loss, "max" for f1/iou
+  num_workers: 0            # 0 for Windows compatibility
+  random_seed: 42
+  target_size: [128, 128]   # [height, width] for fast local iteration (use [256, 256] for final)
+  mixed_precision: false    # Enabled only when CUDA is available with AMP
+
+paths:
+  manifest_path: "data/processed/dataset_manifest.csv"
+  checkpoint_dir: "checkpoints"
+  best_checkpoint: "checkpoints/best_unet_baseline.pt"
+  latest_checkpoint: "checkpoints/latest_checkpoint.pt"
+  history_path: "checkpoints/training_history.json"
+  eval_results_dir: "evaluation_results"

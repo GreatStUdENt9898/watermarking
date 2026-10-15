@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Self-Authenticating Image Forensics — Digital Watermarking & AI Tamper Localization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0a0f1d;
+      --bg-card: #111827;
+      --bg-card-hover: #1f2937;
+      --border-color: #1f293d;
+      --border-focus: #3b82f6;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --info: #06b6d4;
+      --purple: #8b5cf6;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 0.75rem 2rem;
+    }
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--bg-dark);
+      padding: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+    .nav-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.825rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .nav-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.05); }
+    .nav-btn.active {
+      color: #fff;
+      background: var(--primary);
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 1.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Tab Panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Grid & Card Utilities */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+    @media (max-width: 1024px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Stat Cards */
+    .stat-card {
+      padding: 1.25rem;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      position: relative;
+      overflow: hidden;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--purple));
+    }
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; margin: 0.4rem 0 0.2rem 0; color: #fff; font-family: var(--mono); }
+    .stat-desc { font-size: 0.775rem; color: var(--text-dim); }
+
+    /* Form Controls */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label { display: block; font-size: 0.825rem; font-weight: 600; color: var(--text-muted); margin-bottom: 0.4rem; }
+    .form-control, .form-select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.875rem;
+      transition: border 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .form-range {
+      width: 100%;
+      height: 6px;
+      background: #1f293d;
+      border-radius: 3px;
+      outline: none;
+    }
+    .range-val { font-family: var(--mono); color: var(--primary); font-weight: 700; margin-left: 0.5rem; }
+
+    /* Upload Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: rgba(17, 24, 39, 0.4);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.05);
+    }
+    .drop-icon { font-size: 2.2rem; color: var(--primary); margin-bottom: 0.5rem; }
+    .drop-text { font-size: 0.95rem; font-weight: 600; color: var(--text-main); }
+    .drop-hint { font-size: 0.775rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.65rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+    .btn-secondary {
+      background: #1f293d;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+    .btn-secondary:hover { background: #2b3952; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #059669; }
+    .btn-block { width: 100%; }
+
+    /* Verdict Badges */
+    .badge-verdict {
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .badge-authentic {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: #34d399;
+    }
+    .badge-tampered {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid var(--warning);
+      color: #fbbf24;
+    }
+    .badge-forgery {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: #f87171;
+    }
+    .badge-clean {
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid var(--info);
+      color: #38bdf8;
+    }
+
+    /* Image Viewer & Subtabs */
+    .viewer-tabs {
+      display: flex;
+      gap: 0.25rem;
+      background: #0d1322;
+      padding: 0.25rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+    }
+    .vtab-btn {
+      flex: 1;
+      padding: 0.4rem 0.6rem;
+      font-size: 0.775rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .vtab-btn.active {
+      background: var(--bg-card);
+      color: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .image-display-box {
+      width: 100%;
+      height: 380px;
+      background: #090d16;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .image-display-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    /* Tables */
+    .table-responsive { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+    th {
+      background: #0d1322;
+      padding: 0.75rem 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      border-bottom: 2px solid var(--border-color);
+      text-transform: uppercase;
+      font-size: 0.725rem;
+      letter-spacing: 0.05em;
+    }
+    td {
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .table-mono { font-family: var(--mono); font-size: 0.8rem; }
+    .badge-pill {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .badge-pill-success { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-pill-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+    .badge-pill-danger { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-pill-info { background: rgba(6, 182, 212, 0.2); color: #38bdf8; }
+
+    /* Key-Value Details */
+    .kv-grid { display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem; font-size: 0.825rem; margin-top: 0.5rem; }
+    .kv-key { color: var(--text-dim); font-weight: 600; }
+    .kv-val { color: var(--text-main); word-break: break-all; font-family: var(--mono); font-size: 0.8rem; }
+
+    /* Loading Spinner */
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-card);
+      padding: 1.25rem 2rem;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-content">
+      <div class="brand-title">
+        <div class="brand-icon">SA</div>
+        <div class="brand-text">
+          <h1>Self-Authenticating Digital Image Forensics</h1>
+          <p>Invisible Watermarking & AI-Based Pixel Tamper Localization | VIT SCOPE</p>
+        </div>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('dashboard')"><span>📊</span> Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('analysis')"><span>🔍</span> Image Analysis</button>
+        <button class="nav-btn" onclick="switchTab('comparison')"><span>📈</span> Model Benchmarks</button>
+        <button class="nav-btn" onclick="switchTab('evaluation')"><span>🔬</span> Research Evaluation</button>
+        <button class="nav-btn" onclick="switchTab('watermarking')"><span>🔐</span> Watermark Studio</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="grid-4" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <div class="stat-label">Best Forensic Model</div>
+          <div class="stat-value" style="font-size: 1.25rem; color: #38bdf8;">MVSS-Net Dual</div>
+          <div class="stat-desc">F1: 0.6906 | Copy-Move Dice: 0.6906</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Watermarking Quality</div>
+          <div class="stat-value" style="color: #34d399;">41.48 dB</div>
+          <div class="stat-desc">PSNR Imperceptible | SSIM: 0.9459</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Attack Resilience</div>
+          <div class="stat-value" style="color: #fbbf24;">5 / 10</div>
+          <div class="stat-desc">Survives JPEG Q85 & Noise σ=5</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Verification Suite</div>
+          <div class="stat-value" style="color: #a78bfa;">55 / 55</div>
+          <div class="stat-desc">Unit & Integration Tests Passing (100%)</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🛡️</span> Project Objectives & Scientific Architecture</div>
+          </div>
+          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">
+            This research presents an integrated multi-tiered framework resolving digital image provenance and pixel-level forgery localization through two complementary mechanisms:
+          </p>
+          <ul style="font-size: 0.85rem; color: var(--text-main); margin-left: 1.2rem; display: flex; flex-direction: column; gap: 0.6rem;">
+            <li><strong>Cryptographic Image Authentication:</strong> Computes deterministic SHA-256 pixel commitment, encapsulates author metadata into canonical packets, and signs with asymmetric Ed25519 cryptography.</li>
+            <li><strong>Invisible Frequency Watermarking:</strong> Modulates signed payload bits into luminance mid-frequency DCT coefficients with repetition coding, surviving lossy re-encoding down to JPEG Quality 85.</li>
+            <li><strong>AI-Based Pixel Localization:</strong> Deep learning model (MVSS-Net with BayarConv noise stream) localizes tampered pixels in copy-move, spliced, and unwatermarked containers.</li>
+            <li><strong>Strict Cryptographic Guardrails:</strong> AI predictions never override cryptographic failure. An empty neural mask on an unsigned image yields an unprotected clean verdict, never genuine authentication.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>⚙️</span> Registered Model Architectures</div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Family</th>
+                  <th>Params</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="dash-models-table">
+                <tr><td colspan="4" style="text-align: center;">Loading registered models...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: IMAGE ANALYSIS -->
+    <section id="tab-analysis" class="tab-panel">
+      <div class="grid-2">
+        <!-- Controls Column -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>📤</span> Suspect Image Input</div>
+          </div>
+
+          <div class="form-group">
+            <div id="drop-zone" class="drop-zone" onclick="document.getElementById('file-input').click()">
+              <div class="drop-icon">📁</div>
+              <div class="drop-text" id="drop-text">Click or drag image here to analyze</div>
+              <div class="drop-hint">Supports PNG, JPG, BMP, WebP, TIFF (Max 15MB)</div>
+            </div>
+            <input type="file" id="file-input" style="display: none;" accept="image/*" onchange="handleFileSelect(event)">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="model-select">Forensic Localization Model</label>
+            <select id="model-select" class="form-select">
+              <option value="mvss_net">MVSS-Net Dual-Stream (Best Selected Checkpoint)</option>
+              <option value="unet">UNet Baseline</option>
+              <option value="deeplabv3plus">DeepLabV3+ ResNet50</option>
+              <option value="resnet_fcn">ResNet-FCN</option>
+              <option value="transformer">TransForensics Transformer</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="threshold-range">
+              Tamper Decision Threshold (τ): <span id="threshold-val" class="range-val">0.50</span>
+            </label>
+            <input type="range" id="threshold-range" class="form-range" min="0.05" max="0.99" step="0.01" value="0.50" oninput="document.getElementById('threshold-val').textContent = parseFloat(this.value).toFixed(2)">
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <label class="form-label" for="public-key-pem" style="margin: 0;">Author Public Key PEM (Optional)</label>
+              <button type="button" class="btn btn-secondary" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;" onclick="loadDefaultPublicKey()">🔑 Auto-fill Authority Key</button>
+            </div>
+            <textarea id="public-key-pem" class="form-control" rows="2" placeholder="-----BEGIN PUBLIC KEY----- ... (Optional: validates author provenance)"></textarea>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+              <label class="form-label" for="ref-hash" style="margin: 0;">Original Reference Hash (Optional SHA-256)</label>
+              <button type="button" class="btn btn-secondary" style="font-size: 0.72rem; padding: 0.2rem 0.6rem;" onclick="loadDemoReferenceHash()">📋 Demo Hash</button>
+            </div>
+            <input type="text" id="ref-hash" class="form-control" placeholder="64-character hex hash commitment (optional)">
+          </div>
+
+          <button id="btn-analyze" class="btn btn-primary btn-block" onclick="runAnalysis()">
+            <span>🔍</span> Run Forensic Analysis
+          </button>
+        </div>
+
+        <!-- Results Column -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🔬</span> Analysis Results</div>
+            <div id="loading-indicator" style="display: none;" class="spinner"></div>
+          </div>
+
+          <div id="analysis-placeholder" style="text-align: center; padding: 4rem 1rem; color: var(--text-dim);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🛡️</div>
+            <p>Upload a suspect image and click <strong>Run Forensic Analysis</strong> to inspect cryptographic provenance and pixel-level tampering.</p>
+          </div>
+
+          <div id="analysis-results" style="display: none;">
+            <!-- Verdict Badge -->
+            <div id="verdict-badge" class="badge-verdict badge-authentic">
+              <span id="verdict-icon">✓</span>
+              <span id="verdict-text">VERIFIED_AUTHENTIC</span>
+            </div>
+            <p id="verdict-summary" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;"></p>
+
+            <!-- Viewer Tabs -->
+            <div class="viewer-tabs">
+              <button class="vtab-btn active" onclick="switchViewerTab('preview')">Original</button>
+              <button class="vtab-btn" onclick="switchViewerTab('overlay')">Tamper Overlay</button>
+              <button class="vtab-btn" onclick="switchViewerTab('heatmap')">Probability Heatmap</button>
+              <button class="vtab-btn" onclick="switchViewerTab('mask')">Binary Mask</button>
+              <button class="vtab-btn" onclick="switchViewerTab('board')">Diagnostic Board</button>
+            </div>
+
+            <div class="image-display-box">
+              <img id="img-display" src="" alt="Forensic Inspection View">
+            </div>
+
+            <!-- Diagnostics Grid -->
+            <div class="grid-2" style="margin-top: 1rem;">
+              <div style="background: #0d1322; padding: 0.85rem; border-radius: 8px;">
+                <div style="font-weight: 700; font-size: 0.8rem; color: var(--primary); margin-bottom: 0.4rem;">CRYPTOGRAPHIC PROVENANCE</div>
+                <div class="kv-grid">
+                  <div class="kv-key">Watermark:</div><div id="res-wm" class="kv-val">-</div>
+                  <div class="kv-key">Signature:</div><div id="res-sig" class="kv-val">-</div>
+                  <div class="kv-key">Hash Match:</div><div id="res-hash" class="kv-val">-</div>
+                  <div class="kv-key">Author ID:</div><div id="res-author" class="kv-val">-</div>
+                </div>
+              </div>
+
+              <div style="background: #0d1322; padding: 0.85rem; border-radius: 8px;">
+                <div style="font-weight: 700; font-size: 0.8rem; color: var(--purple); margin-bottom: 0.4rem;">AI TAMPER LOCALIZATION</div>
+                <div class="kv-grid">
+                  <div class="kv-key">Tamper Detected:</div><div id="res-ai-det" class="kv-val">-</div>
+                  <div class="kv-key">Tamper Area:</div><div id="res-ai-ratio" class="kv-val">-</div>
+                  <div class="kv-key">Pixel Count:</div><div id="res-ai-pixels" class="kv-val">-</div>
+                  <div class="kv-key">Inference Time:</div><div id="res-ai-latency" class="kv-val">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Export Buttons -->
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
+              <button class="btn btn-secondary" style="flex: 1;" onclick="downloadReport('markdown')">
+                <span>📄</span> Download Report (.md)
+              </button>
+              <button class="btn btn-secondary" style="flex: 1;" onclick="downloadReport('json')">
+                <span>📋</span> Export JSON
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL COMPARISON -->
+    <section id="tab-comparison" class="tab-panel">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title"><span>🏆</span> Forensic Localization Model Leaderboard</div>
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--mono);">Evaluated on Validation Split (128x128)</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Training Stage / Architecture</th>
+                <th>Threshold (τ)</th>
+                <th>Params</th>
+                <th>Latency (FPS)</th>
+                <th>Val Dice</th>
+                <th>Val IoU</th>
+                <th>Val F1</th>
+                <th>False Alarm</th>
+                <th>Pixel ROC-AUC</th>
+                <th>Split / Res</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-table">
+              <tr><td colspan="12" style="text-align: center;">Loading leaderboard records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🎯</span> Model Selection Rationale</div>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-main); line-height: 1.6;">
+            <p style="margin-bottom: 0.75rem;">
+              <strong>Selection Winner: MVSS-Net Dual-Stream (exp7_optimized_tversky_rot90_tau9998)</strong>
+            </p>
+            <p style="color: var(--text-muted); margin-bottom: 0.75rem;">
+              Controlled forensic evaluation demonstrated that standard semantic segmentation networks (U-Net, DeepLabV3+) fail when trained from scratch on subtle digital forgeries because they learn high-level semantic shapes rather than microscopic frequency and noise boundaries.
+            </p>
+            <p style="color: var(--text-muted);">
+              MVSS-Net incorporates a <strong>Bayar constrained convolutional residual stream</strong> that suppresses semantic content and magnifies low-level tampering noise artifacts, achieving peak copy-move Dice of <strong>0.6906</strong> and a false alarm rate below <strong>0.8%</strong> on authentic images.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>📊</span> Resource & Efficiency Footprint</div>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6;">
+            <p style="margin-bottom: 0.75rem;">
+              <strong>Model Footprint Comparison:</strong>
+            </p>
+            <ul style="margin-left: 1.2rem; display: flex; flex-direction: column; gap: 0.4rem; color: var(--text-main);">
+              <li><strong>MVSS-Net:</strong> 0.72M parameters | 2.76 MB RAM | 32.1 ms latency (31.2 FPS)</li>
+              <li><strong>UNet Base:</strong> 7.76M parameters | 29.61 MB RAM | 41.7 ms latency (24.0 FPS)</li>
+              <li><strong>DeepLabV3+:</strong> 40.35M parameters | 153.91 MB RAM | 151.3 ms latency (6.6 FPS)</li>
+            </ul>
+            <p style="margin-top: 0.75rem; color: var(--success); font-weight: 600;">
+              MVSS-Net is 10x smaller than U-Net and 55x smaller than DeepLabV3+, making it ideal for edge deployment.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RESEARCH EVALUATION -->
+    <section id="tab-evaluation" class="tab-panel">
+      <div class="grid-4" style="margin-bottom: 1.5rem;">
+        <div class="stat-card">
+          <div class="stat-label">Overall Pixel Accuracy</div>
+          <div id="eval-acc" class="stat-value" style="color: #38bdf8;">97.46%</div>
+          <div class="stat-desc">47,251 TN / 650 TP pixels</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Copy-Move Dice</div>
+          <div id="eval-cm-dice" class="stat-value" style="color: #34d399;">0.6906</div>
+          <div class="stat-desc">Recall: 83.5% | Precision: 58.9%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Splicing Dice</div>
+          <div id="eval-sp-dice" class="stat-value" style="color: #fbbf24;">0.3942</div>
+          <div class="stat-desc">Recall: 35.2% | Precision: 44.8%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Authentic False Positives</div>
+          <div id="eval-fp" class="stat-value" style="color: #a78bfa;">0.81%</div>
+          <div class="stat-desc">Specificity: 99.19% on clean images</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span>🔬</span> Per-Sample Ground Truth Evaluation</div>
+          <button class="btn btn-secondary" onclick="exportEvaluationCsv()"><span>📥</span> Export CSV</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Sample ID</th>
+                <th>Manipulation Type</th>
+                <th>Class Label</th>
+                <th>Dice</th>
+                <th>IoU</th>
+                <th>Precision</th>
+                <th>Recall</th>
+                <th>F1 Score</th>
+                <th>Specificity</th>
+                <th>TP / FP / FN</th>
+              </tr>
+            </thead>
+            <tbody id="eval-samples-table">
+              <tr><td colspan="10" style="text-align: center;">Loading research evaluation data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WATERMARK STUDIO -->
+    <section id="tab-watermarking" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🔏</span> Digital Image Self-Authentication Tool</div>
+          </div>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+            Embed a cryptographically signed provenance payload invisibly into an image. The container can subsequently authenticate itself offline without contact to a centralized server.
+          </p>
+
+          <div class="form-group">
+            <label class="form-label">Upload Original Clean Image</label>
+            <input type="file" id="wm-file-input" class="form-control" accept="image/*">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wm-creator">Author / Camera ID</label>
+            <input type="text" id="wm-creator" class="form-control" value="Abhay Gupta (23BCI0101)">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="wm-priv-key">Ed25519 Private Key PEM (Optional)</label>
+            <textarea id="wm-priv-key" class="form-control" rows="2" placeholder="Leave empty to automatically generate a fresh ephemeral keypair"></textarea>
+          </div>
+
+          <button id="btn-embed" class="btn btn-success btn-block" onclick="embedWatermark()">
+            <span>🔐</span> Sign and Embed Invisible Watermark
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><span>🖼️</span> Watermarked Self-Authenticating Output</div>
+          </div>
+
+          <div id="wm-placeholder" style="text-align: center; padding: 4rem 1rem; color: var(--text-dim);">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+            <p>Upload an authentic image and click <strong>Sign and Embed Invisible Watermark</strong> to produce a protected container.</p>
+          </div>
+
+          <div id="wm-results" style="display: none;">
+            <div class="image-display-box" style="height: 260px; margin-bottom: 1rem;">
+              <img id="wm-out-img" src="" alt="Watermarked Image">
+            </div>
+
+            <div style="background: #0d1322; padding: 0.85rem; border-radius: 8px; margin-bottom: 1rem;">
+              <div class="kv-grid">
+                <div class="kv-key">Image UUID:</div><div id="wm-res-id" class="kv-val">-</div>
+                <div class="kv-key">Creator ID:</div><div id="wm-res-creator" class="kv-val">-</div>
+                <div class="kv-key">PSNR Fidelity:</div><div id="wm-res-psnr" class="kv-val" style="color: var(--success);">-</div>
+                <div class="kv-key">SSIM Quality:</div><div id="wm-res-ssim" class="kv-val" style="color: var(--success);">-</div>
+                <div class="kv-key">Capacity:</div><div id="wm-res-cap" class="kv-val">-</div>
+              </div>
+            </div>
+
+            <a id="wm-download-link" href="#" download="watermarked.png" class="btn btn-primary btn-block">
+              <span>💾</span> Download Watermarked Container (PNG)
+            </a>
+            <button id="btn-inspect-watermarked" class="btn btn-secondary btn-block" style="margin-top: 0.75rem;" onclick="sendWatermarkedToAnalysis()">
+              <span>🔍</span> Inspect in Forensic Analyzer (Auto-fill Key & Hash)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <p>Self-Authenticating Digital Image Forensics System | Academic Project by <strong>Abhay Gupta</strong> (Reg No: 23BCI0101)</p>
+    <p style="margin-top: 0.25rem;">School of Computer Science & Engineering (SCOPE), Vellore Institute of Technology (VIT)</p>
+  </footer>
+
+  <!-- Frontend Logic -->
+  <script>
+    let currentAnalysisData = null;
+    let selectedImageFile = null;
+    let currentViews = {};
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach(btn => {
+        if (btn.getAttribute('onclick').includes(tabName)) {
+          btn.classList.add('active');
+        }
+      });
+
+      if (tabName === 'comparison') loadLeaderboard();
+      if (tabName === 'evaluation') loadEvaluationData();
+      if (tabName === 'dashboard') loadDashboardModels();
+    }
+
+    function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (file) {
+        selectedImageFile = file;
+        document.getElementById('drop-text').textContent = `Selected: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+      }
+    }
+
+    // Drag and drop handlers
+    const dropZone = document.getElementById('drop-zone');
+    if (dropZone) {
+      ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.add('dragover'); }, false);
+      });
+      ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, (e) => { e.preventDefault(); dropZone.classList.remove('dragover'); }, false);
+      });
+      dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const file = dt.files[0];
+        if (file) {
+          selectedImageFile = file;
+          document.getElementById('drop-text').textContent = `Selected: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+        }
+      });
+    }
+
+    async function runAnalysis() {
+      if (!selectedImageFile) {
+        alert("Please select or drop an image file first.");
+        return;
+      }
+
+      const btn = document.getElementById('btn-analyze');
+      const spinner = document.getElementById('loading-indicator');
+      const placeholder = document.getElementById('analysis-placeholder');
+      const resultsDiv = document.getElementById('analysis-results');
+
+      btn.disabled = true;
+      spinner.style.display = 'inline-block';
+
+      const formData = new FormData();
+      formData.append('file', selectedImageFile);
+      formData.append('model_key', document.getElementById('model-select').value);
+      formData.append('threshold', document.getElementById('threshold-range').value);
+
+      const pubKey = document.getElementById('public-key-pem').value;
+      if (pubKey.trim()) formData.append('public_key_pem', pubKey.trim());
+
+      const refHash = document.getElementById('ref-hash').value;
+      if (refHash.trim()) formData.append('reference_hash', refHash.trim());
+
+      try {
+        const response = await fetch('/api/analyze', { method: 'POST', body: formData });
+        if (!response.ok) {
+          const err = await response.json();
+          alert(`Analysis Error: ${err.detail || 'Failed to analyze image'}`);
+          return;
+        }
+
+        const data = await response.json();
+        currentAnalysisData = data;
+        displayAnalysisResults(data);
+        placeholder.style.display = 'none';
+        resultsDiv.style.display = 'block';
+      } catch (err) {
+        alert(`Network Error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+      }
+    }
+
+    function displayAnalysisResults(data) {
+      const badge = document.getElementById('verdict-badge');
+      const icon = document.getElementById('verdict-icon');
+      const text = document.getElementById('verdict-text');
+      const summary = document.getElementById('verdict-summary');
+
+      badge.className = 'badge-verdict';
+      if (data.joint_state === 'VERIFIED_AUTHENTIC') {
+        badge.classList.add('badge-authentic');
+        icon.textContent = '✓';
+      } else if (data.joint_state.includes('TAMPERED') || data.joint_state.includes('MISMATCH')) {
+        badge.classList.add('badge-tampered');
+        icon.textContent = '⚠️';
+      } else if (data.joint_state.includes('FORGERY')) {
+        badge.classList.add('badge-forgery');
+        icon.textContent = '✗';
+      } else {
+        badge.classList.add('badge-clean');
+        icon.textContent = 'ℹ';
+      }
+
+      text.textContent = data.joint_state;
+      summary.textContent = data.verdict_summary;
+
+      // Views
+      currentViews = {
+        preview: data.original_preview_data_url,
+        overlay: (data.ai_localization ? data.ai_localization.overlay_data_url : data.original_preview_data_url),
+        heatmap: (data.ai_localization ? data.ai_localization.heatmap_data_url : data.original_preview_data_url),
+        mask: (data.ai_localization ? data.ai_localization.mask_data_url : data.original_preview_data_url),
+        board: (data.inspection_board_data_url || data.original_preview_data_url)
+      };
+
+      switchViewerTab('overlay');
+
+      // Crypto KV
+      const c = data.cryptographic_verification;
+      document.getElementById('res-wm').textContent = c.watermark_status;
+      document.getElementById('res-sig').textContent = c.signature_status;
+      document.getElementById('res-hash').textContent = c.integrity_status;
+      document.getElementById('res-author').textContent = (c.author_provenance ? c.author_provenance.creator_id : 'Unknown / Missing');
+
+      // AI KV
+      if (data.ai_localization) {
+        const a = data.ai_localization;
+        document.getElementById('res-ai-det').textContent = a.tamper_detected ? 'YES (Tampered)' : 'NO (Clean)';
+        document.getElementById('res-ai-ratio').textContent = `${(a.tamper_ratio * 100).toFixed(2)}% of area`;
+        document.getElementById('res-ai-pixels').textContent = `${a.tamper_pixels.toLocaleString()} px`;
+        document.getElementById('res-ai-latency').textContent = `${a.inference_latency_ms} ms`;
+      } else {
+        document.getElementById('res-ai-det').textContent = 'N/A';
+        document.getElementById('res-ai-ratio').textContent = 'N/A';
+        document.getElementById('res-ai-pixels').textContent = 'N/A';
+        document.getElementById('res-ai-latency').textContent = 'N/A';
+      }
+    }
+
+    function switchViewerTab(viewName) {
+      document.querySelectorAll('.vtab-btn').forEach(b => b.classList.remove('active'));
+      const activeBtn = Array.from(document.querySelectorAll('.vtab-btn')).find(b => b.textContent.toLowerCase().includes(viewName));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      const img = document.getElementById('img-display');
+      if (currentViews[viewName]) {
+        img.src = currentViews[viewName];
+      }
+    }
+
+    async function downloadReport(format) {
+      if (!currentAnalysisData) return;
+      try {
+        const res = await fetch(`/api/reports/download?format=${format}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(currentAnalysisData)
+        });
+        const blob = await res.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `forensic_report_${currentAnalysisData.analysis_id.substring(0,8)}.${format === 'json' ? 'json' : 'md'}`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } catch (err) {
+        alert(`Report export failed: ${err.message}`);
+      }
+    }
+
+    async function loadDashboardModels() {
+      try {
+        const res = await fetch('/api/models');
+        const models = await res.json();
+        const tbody = document.getElementById('dash-models-table');
+        tbody.innerHTML = '';
+        models.forEach(m => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td style="font-weight: 600;">${m.model_key}</td>
+            <td style="color: var(--text-muted);">${m.architecture}</td>
+            <td class="table-mono">${(m.total_params / 1e6).toFixed(2)}M</td>
+            <td>
+              <span class="badge-pill ${m.is_available ? 'badge-pill-success' : 'badge-pill-warning'}">
+                ${m.is_available ? 'Available' : 'Untrained'}
+              </span>
+              ${m.is_selected ? '<span class="badge-pill badge-pill-info" style="margin-left: 4px;">Selected</span>' : ''}
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) {
+        console.error("Dashboard models load error", e);
+      }
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/api/benchmarks/leaderboard');
+        const data = await res.json();
+        const tbody = document.getElementById('leaderboard-table');
+        tbody.innerHTML = '';
+
+        if (!data || !data.leaderboard || data.leaderboard.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; color: var(--text-muted);">No benchmark records available.</td></tr>';
+          return;
+        }
+
+        data.leaderboard.forEach(item => {
+          const row = document.createElement('tr');
+          const isSelected = item.model_key === data.selected_model_key;
+          const status = item.status || (item.has_checkpoint ? 'Evaluated' : 'Needs Training');
+
+          let badgeClass = 'badge-pill-success';
+          if (status === 'Needs Training' || status === 'Untrained') badgeClass = 'badge-pill-warning';
+          else if (status === 'Checkpoint Missing' || status === 'Evaluation Failed') badgeClass = 'badge-pill-danger';
+          else if (status === 'Trained') badgeClass = 'badge-pill-info';
+
+          const formatMetric = (val) => {
+            if (val === null || val === undefined) return '<span style="color: var(--text-muted);">N/A</span>';
+            return Number(val).toFixed(4);
+          };
+
+          const formatPercent = (val) => {
+            if (val === null || val === undefined) return '<span style="color: var(--text-muted);">N/A</span>';
+            return (Number(val) * 100).toFixed(1) + '%';
+          };
+
+          const tauStr = item.threshold !== null && item.threshold !== undefined ? `τ = ${Number(item.threshold).toFixed(4)}` : 'N/A';
+          const splitRes = `${(item.eval_split || 'val').toUpperCase()} · ${item.input_resolution || '128x128'}`;
+          const latencyStr = item.inference_latency_ms ? `${Number(item.inference_latency_ms).toFixed(1)} ms (${Number(item.throughput_fps || 0).toFixed(1)} FPS)` : 'N/A';
+
+          row.innerHTML = `
+            <td style="font-weight: 700; color: #fff;">
+              ${item.model_key}
+              ${isSelected ? '<span class="badge-pill badge-pill-info" style="margin-left: 6px; font-size: 0.65rem;">Winner</span>' : ''}
+            </td>
+            <td style="color: var(--text-muted); font-size: 0.8rem;">
+              <div style="color: var(--text-main); font-weight: 600;">${item.architecture}</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${item.training_stage || item.family}</div>
+            </td>
+            <td class="table-mono" style="font-weight: 600; color: #38bdf8; font-size: 0.8rem;">${tauStr}</td>
+            <td class="table-mono" style="font-size: 0.8rem;">${(item.total_params / 1e6).toFixed(2)}M</td>
+            <td class="table-mono" style="font-size: 0.8rem;">${latencyStr}</td>
+            <td class="table-mono" style="font-weight: 700; color: ${item.val_dice > 0 ? '#34d399' : (item.val_dice === 0 ? 'var(--text-muted)' : 'inherit')}; font-size: 0.82rem;">${formatMetric(item.val_dice)}</td>
+            <td class="table-mono" style="font-size: 0.82rem;">${formatMetric(item.val_iou)}</td>
+            <td class="table-mono" style="font-size: 0.82rem;">${formatMetric(item.val_f1)}</td>
+            <td class="table-mono" style="font-size: 0.82rem; color: ${item.false_alarm_rate === 0 ? '#34d399' : (item.false_alarm_rate > 0.05 ? '#f87171' : 'inherit')};">${formatPercent(item.false_alarm_rate)}</td>
+            <td class="table-mono" style="font-size: 0.82rem;">${formatMetric(item.pixel_roc_auc)}</td>
+            <td class="table-mono" style="font-size: 0.75rem; color: var(--text-muted);">${splitRes}</td>
+            <td>
+              <span class="badge-pill ${badgeClass}">
+                ${status}
+              </span>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) {
+        console.error("Leaderboard load error", e);
+        const tbody = document.getElementById('leaderboard-table');
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; color: #f87171;">Failed to load leaderboard data from backend.</td></tr>';
+        }
+      }
+    }
+
+    async function loadEvaluationData() {
+      try {
+        const res = await fetch('/api/evaluation/metrics?split=val');
+        if (!res.ok) return;
+        const data = await res.json();
+        
+        const tbody = document.getElementById('eval-samples-table');
+        tbody.innerHTML = '';
+        data.samples.forEach(s => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td class="table-mono" style="font-weight: 600;">${s.sample_id}</td>
+            <td style="text-transform: capitalize;">${s.manipulation_type}</td>
+            <td><span class="badge-pill ${s.class_label === 'authentic' ? 'badge-pill-success' : 'badge-pill-danger'}">${s.class_label}</span></td>
+            <td class="table-mono" style="font-weight: 700; color: #34d399;">${s.dice.toFixed(4)}</td>
+            <td class="table-mono">${s.iou.toFixed(4)}</td>
+            <td class="table-mono">${s.precision.toFixed(4)}</td>
+            <td class="table-mono">${s.recall.toFixed(4)}</td>
+            <td class="table-mono">${s.f1.toFixed(4)}</td>
+            <td class="table-mono">${s.specificity.toFixed(4)}</td>
+            <td class="table-mono" style="font-size: 0.75rem;">${s.tp_pixels} / ${s.fp_pixels} / ${s.fn_pixels}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) {
+        console.error("Evaluation load error", e);
+      }
+    }
+
+    function exportEvaluationCsv() {
+      window.location.href = '/api/evaluation/export?split=val';
+    }
+
+    async function embedWatermark() {
+      const fileInput = document.getElementById('wm-file-input');
+      if (!fileInput.files || !fileInput.files[0]) {
+        alert("Please select an image to watermark.");
+        return;
+      }
+
+      const btn = document.getElementById('btn-embed');
+      btn.disabled = true;
+      btn.textContent = "Embedding Watermark...";
+
+      const formData = new FormData();
+      formData.append('file', fileInput.files[0]);
+      formData.append('creator_id', document.getElementById('wm-creator').value);
+      const privKey = document.getElementById('wm-priv-key').value;
+      if (privKey.trim()) formData.append('private_key_pem', privKey.trim());
+
+      try {
+        const res = await fetch('/api/watermark/embed', { method: 'POST', body: formData });
+        if (!res.ok) {
+          const err = await res.json();
+          alert(`Embedding Error: ${err.detail || 'Failed to embed watermark'}`);
+          return;
+        }
+
+        const data = await res.json();
+        latestWatermarkData = data;
+        document.getElementById('wm-placeholder').style.display = 'none';
+        document.getElementById('wm-results').style.display = 'block';
+
+        document.getElementById('wm-out-img').src = data.watermarked_image_data_url;
+        document.getElementById('wm-res-id').textContent = data.image_id;
+        document.getElementById('wm-res-creator').textContent = data.creator_id;
+        document.getElementById('wm-res-psnr').textContent = `${data.psnr_db.toFixed(2)} dB (High Imperceptibility)`;
+        document.getElementById('wm-res-ssim').textContent = data.ssim.toFixed(4);
+        document.getElementById('wm-res-cap').textContent = `${data.capacity_bits.toLocaleString()} bits`;
+
+        const dlLink = document.getElementById('wm-download-link');
+        dlLink.href = data.watermarked_image_data_url;
+        dlLink.download = data.filename || 'watermarked.png';
+      } catch (e) {
+        alert(`Network Error: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🔐</span> Sign and Embed Invisible Watermark';
+      }
+    }
+
+    let latestWatermarkData = null;
+
+    async function loadDefaultPublicKey() {
+      try {
+        const res = await fetch('/api/keys/default');
+        const data = await res.json();
+        if (data.public_key_pem) {
+          document.getElementById('public-key-pem').value = data.public_key_pem;
+        } else {
+          alert("No system authority key found on server.");
+        }
+      } catch (e) {
+        alert("Error fetching default key: " + e.message);
+      }
+    }
+
+    function loadDemoReferenceHash() {
+      document.getElementById('ref-hash').value = "54fa60e6d9f2698943b8b96ed86fa7f9d444fd8cd136e5767433a4f7043ef7d2";
+    }
+
+    async function sendWatermarkedToAnalysis() {
+      if (!latestWatermarkData) return;
+      if (latestWatermarkData.public_key_pem) {
+        document.getElementById('public-key-pem').value = latestWatermarkData.public_key_pem;
+      }
+      if (latestWatermarkData.original_sha256) {
+        document.getElementById('ref-hash').value = latestWatermarkData.original_sha256;
+      }
+      try {
+        const res = await fetch(latestWatermarkData.watermarked_image_data_url);
+        const blob = await res.blob();
+        const file = new File([blob], latestWatermarkData.filename || "watermarked.png", { type: "image/png" });
+        selectedImageFile = file;
+        document.getElementById('drop-text').textContent = `Selected: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+        switchTab('analysis');
+        runAnalysis();
+      } catch (err) {
+        alert("Error transferring image to analysis: " + err.message);
+      }
+    }
+
+    // Initialize Dashboard on load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardModels();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "model_key": "unet",
+  "architecture": "UNet-Base (InitFeatures=32)",
+  "family": "unet",
+  "checkpoint": "checkpoints\\best_unet_baseline.pt",
+  "split": "val",
+  "threshold": 0.5,
+  "sample_count": 3,
+  "total_params": 7763041,
+  "trainable_params": 7763041,
+  "param_memory_mb": 29.61,
+  "avg_inference_latency_ms": 53.03,
+  "overall_metrics": {
+    "dice": 0.0031,
+    "iou": 0.0016,
+    "precision": 0.0088,
+    "recall": 0.3352,
+    "f1": 0.0031,
+    "specificity": 0.9896,
+    "false_alarm_rate": 0.0104
+  },
+  "per_manipulation_breakdown": {
+    "authentic": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "specificity": 0.9897
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 0.9886
+    },
+    "splicing": {
+      "dice": 0.0094,
+      "iou": 0.0047,
+      "precision": 0.0263,
+      "recall": 0.0057,
+      "f1": 0.0094,
+      "specificity": 0.9906
+    }
+  },
+  "sample_details": [
+    {
+      "sample_id": "synthetic_auth_005",
+      "manipulation_type": "authentic",
+      "class_label": "authentic",
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "specificity": 0.9897
+    },
+    {
+      "sample_id": "synthetic_cm_002",
+      "manipulation_type": "copy-move",
+      "class_label": "tampered",
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 0.9886
+    },
+    {
+      "sample_id": "synthetic_splice_002",
+      "manipulation_type": "splicing",
+      "class_label": "tampered",
+      "dice": 0.0094,
+      "iou": 0.0047,
+      "precision": 0.0263,
+      "recall": 0.0057,
+      "f1": 0.0094,
+      "specificity": 0.9906
+    }
+  ]
+}

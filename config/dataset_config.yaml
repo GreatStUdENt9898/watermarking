@@ -1,0 +1,66 @@
+# Dataset Pipeline Configuration
+# Self-Authenticating Digital Images Using Invisible Watermarking and AI-Based Tamper Localization
+
+paths:
+  # Base directory where raw datasets are stored (local, Kaggle, or Colab)
+  raw_data_dir: "data/raw"
+  # Base directory where manifests, summaries, and processed artifacts are stored
+  processed_data_dir: "data/processed"
+  # Directory for visual inspection overlays
+  visualizations_dir: "data/visualizations"
+  # Default manifest output path
+  manifest_path: "data/processed/dataset_manifest.csv"
+  # Summary report path
+  summary_path: "data/processed/dataset_summary.json"
+
+preprocessing:
+  # Target dimensions for model training & evaluation
+  target_size: [256, 256]  # [height, width]
+  interpolation_image: "bilinear"
+  interpolation_mask: "nearest"  # Must be nearest to preserve discrete binary values
+  normalize_mask_to_binary: true  # True: values > 0 become 1.0
+  supported_image_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".tif"
+    - ".tiff"
+    - ".bmp"
+
+validation_rules:
+  # Whether an authentic image without mask gets an all-zero mask
+  allow_trusted_authentic_zero_mask: true
+  # Check for unreadable/corrupted images
+  check_readability: true
+  # Check for dimension mismatch between image and mask
+  check_dimension_match: true
+  # Check for completely empty masks on tampered images
+  flag_empty_tampered_masks: true
+  # Minimum ratio of tampered pixels for a valid tampered mask
+  min_tamper_pixel_ratio: 0.0001
+  # Maximum ratio of tampered pixels (masks with >99% tampered may be inversion errors)
+  max_tamper_pixel_ratio: 0.999
+  # Compute MD5/SHA256 duplicate image detection
+  detect_duplicates: true
+
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  random_seed: 42
+  # Prevent data leakage by grouping related source images
+  group_by_source: true
+
+known_datasets:
+  casia2:
+    name: "CASIA v2.0"
+    kaggle_slug: "divg07/casia-20-image-tampering-detection-dataset"
+    manipulation_types: ["splicing", "copy-move", "authentic"]
+  comofod:
+    name: "CoMoFoD"
+    kaggle_slug: "tusharchauhan1898/comofod"
+    manipulation_types: ["copy-move", "authentic"]
+  miml:
+    name: "MIML"
+    github_url: "https://github.com/qcf-568/MIML"
+    manipulation_types: ["splicing", "copy-move", "removal", "inpainting"]

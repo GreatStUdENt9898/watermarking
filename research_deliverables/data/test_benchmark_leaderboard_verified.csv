@@ -1,0 +1,10 @@
+model_name,architecture_family,training_stage,threshold_tau,tamper_dice,tamper_iou,tamper_recall,tamper_precision,tamper_f1,auth_specificity,auth_fpr_percent,test_dice_macro,pixel_roc_auc,latency_ms,throughput_fps,params_m,score_out_of_100
+MVSS-Net (Exp 7 Winner),mvss_net,Optimized Forensic Winner,0.9998,0.6479,0.4792,0.6805,0.6183,0.6479,0.9906,0.94,0.3276,0.9896,70.97,14.09,0.72,65.82
+DeepLabV3+ (Retrained + Pretrained),deeplabv3plus,Retrained (V2 Pretrained),0.99,0.6745,0.5088,0.8301,0.568,0.6745,0.9757,2.43,0.3401,0.9856,268.86,3.72,40.35,71.81
+DeepLabV3 (Retrained + Pretrained),deeplab,Retrained (V2 Pretrained),0.95,0.8363,0.7186,0.8267,0.846,0.8363,1.0,0.0,0.9116,0.9874,257.23,3.89,41.99,82.62
+ResNet-50 FCN (Retrained + Pretrained),resnet_fcn,Retrained (V2 Pretrained),0.5,0.1369,0.0735,0.0735,0.9886,0.1369,1.0,0.0,0.576,0.6317,225.55,4.43,35.31,19.15
+U-Net (Retrained Focal Tversky),unet,Retrained (V2 Focal Tversky),0.99,0.4306,0.2744,0.3238,0.6426,0.4306,1.0,0.0,0.6556,0.913,75.88,13.18,7.76,42.42
+SegFormer ViT (Retrained),transformer,Retrained (V2 Focal Tversky),0.6,0.1966,0.109,0.1834,0.2117,0.1966,0.965,3.5,0.0899,0.8864,19.8,50.51,0.3,25.19
+DeepLabV3+ Baseline (Prev 3-Epoch),deeplabv3plus,Previous Baseline (3-Epoch),0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.5,0.7056,252.88,3.95,40.35,0.0
+U-Net Baseline (Prev 3-Epoch),unet,Previous Baseline (3-Epoch),0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.5,0.6204,88.44,11.31,7.76,0.0
+ResNet-50 FCN Baseline (Prev 3-Epoch),resnet_fcn,Previous Baseline (3-Epoch),0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.5,0.8945,206.97,4.83,32.95,0.0

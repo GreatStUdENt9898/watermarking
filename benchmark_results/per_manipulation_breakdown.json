@@ -1,0 +1,314 @@
+{
+  "deeplab": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.8685,
+      "iou": 0.7676,
+      "precision": 0.801,
+      "recall": 0.9483,
+      "f1": 0.8685,
+      "specificity": 0.9928
+    },
+    "splicing": {
+      "dice": 0.953,
+      "iou": 0.9103,
+      "precision": 0.9953,
+      "recall": 0.9142,
+      "f1": 0.953,
+      "specificity": 0.9998
+    }
+  },
+  "deeplabv3plus": {
+    "authentic": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "specificity": 0.9905
+    },
+    "copy-move": {
+      "dice": 0.6095,
+      "iou": 0.4383,
+      "precision": 0.4528,
+      "recall": 0.9318,
+      "f1": 0.6095,
+      "specificity": 0.9657
+    },
+    "splicing": {
+      "dice": 0.6638,
+      "iou": 0.4967,
+      "precision": 0.852,
+      "recall": 0.5436,
+      "f1": 0.6638,
+      "specificity": 0.9958
+    }
+  },
+  "mvss_net": {
+    "authentic": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "specificity": 0.9919
+    },
+    "copy-move": {
+      "dice": 0.6906,
+      "iou": 0.5274,
+      "precision": 0.5889,
+      "recall": 0.8347,
+      "f1": 0.6906,
+      "specificity": 0.9823
+    },
+    "splicing": {
+      "dice": 0.3942,
+      "iou": 0.2455,
+      "precision": 0.4481,
+      "recall": 0.3519,
+      "f1": 0.3942,
+      "specificity": 0.9807
+    }
+  },
+  "resnet_fcn": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.3942,
+      "iou": 0.2455,
+      "precision": 0.9037,
+      "recall": 0.2521,
+      "f1": 0.3942,
+      "specificity": 0.9992
+    },
+    "splicing": {
+      "dice": 0.6955,
+      "iou": 0.5332,
+      "precision": 0.5332,
+      "recall": 1.0,
+      "f1": 0.6955,
+      "specificity": 0.961
+    }
+  },
+  "transformer": {
+    "authentic": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "specificity": 0.9813
+    },
+    "copy-move": {
+      "dice": 0.211,
+      "iou": 0.1179,
+      "precision": 0.1599,
+      "recall": 0.3099,
+      "f1": 0.211,
+      "specificity": 0.9504
+    },
+    "splicing": {
+      "dice": 0.6874,
+      "iou": 0.5237,
+      "precision": 0.5249,
+      "recall": 0.9957,
+      "f1": 0.6874,
+      "specificity": 0.9598
+    }
+  },
+  "unet": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.6148,
+      "iou": 0.4438,
+      "precision": 0.506,
+      "recall": 0.7831,
+      "f1": 0.6148,
+      "specificity": 0.9767
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "mvss_net_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.5678,
+      "iou": 0.3964,
+      "precision": 0.9171,
+      "recall": 0.4112,
+      "f1": 0.5678,
+      "specificity": 0.9989
+    },
+    "splicing": {
+      "dice": 0.0876,
+      "iou": 0.0458,
+      "precision": 1.0,
+      "recall": 0.0458,
+      "f1": 0.0876,
+      "specificity": 1.0
+    }
+  },
+  "unet_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 0.9999
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "deeplab_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "deeplabv3plus_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "resnet_fcn_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "transformer_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  }
+}

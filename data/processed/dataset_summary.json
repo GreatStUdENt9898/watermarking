@@ -1,0 +1,48 @@
+{
+  "total_samples": 22,
+  "valid_samples": 18,
+  "rejected_samples": 4,
+  "rejection_rate_percent": 18.18,
+  "status_breakdown": {
+    "VALID": 18,
+    "UNREADABLE_IMAGE": 1,
+    "EMPTY_TAMPERED_MASK": 1,
+    "DIMENSION_MISMATCH": 1,
+    "MISSING_MASK": 1
+  },
+  "class_distribution_valid": {
+    "tampered": 12,
+    "authentic": 6
+  },
+  "manipulation_type_distribution": {
+    "authentic": 6,
+    "copy-move": 6,
+    "splicing": 6
+  },
+  "dataset_sources": {
+    "synthetic": 22
+  },
+  "split_distribution": {
+    "train": 15,
+    "test": 4,
+    "val": 3
+  },
+  "num_unique_source_groups": 22,
+  "tamper_mask_coverage": {
+    "mean_ratio": 0.0352945,
+    "std_ratio": 0.007516500000000001,
+    "median_ratio": 0.0352945,
+    "min_ratio": 0.027778,
+    "max_ratio": 0.042811,
+    "p25_ratio": 0.027778,
+    "p75_ratio": 0.042811
+  },
+  "dimension_summary": {
+    "mean_width": 286.3636363636364,
+    "mean_height": 286.3636363636364,
+    "min_width": 0,
+    "max_width": 300,
+    "min_height": 0,
+    "max_height": 300
+  }
+}

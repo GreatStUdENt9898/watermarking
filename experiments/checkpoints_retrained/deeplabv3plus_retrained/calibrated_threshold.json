@@ -1,0 +1,8 @@
+{
+  "calibrated_threshold": 0.99,
+  "validation_metrics": {
+    "val_tamper_dice": 0.6366074589377968,
+    "val_auth_specificity": 0.9905395507752042,
+    "val_score": 0.7427870864890189
+  }
+}

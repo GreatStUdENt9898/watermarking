@@ -1,0 +1,14 @@
+{
+  "split": "val",
+  "checkpoint": "checkpoints\\best_unet_baseline.pt",
+  "threshold": 0.5,
+  "sample_count": 2,
+  "overall_metrics": {
+    "dice": 0.0,
+    "iou": 0.0,
+    "precision": 0.0,
+    "recall": 0.5,
+    "f1": 0.0,
+    "specificity": 0.9921
+  }
+}

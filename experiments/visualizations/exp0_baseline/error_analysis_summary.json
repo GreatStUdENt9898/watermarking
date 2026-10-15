@@ -1,0 +1,130 @@
+{
+  "model_name": "mvss_net",
+  "split": "val",
+  "threshold": 0.5,
+  "checkpoint_path": "experiments\\checkpoints\\exp0_baseline\\best.pt",
+  "total_samples": 3,
+  "aggregate_pixel_counts": {
+    "tp": 231,
+    "fp": 18,
+    "fn": 952,
+    "tn": 47951,
+    "overall_pixel_accuracy": 0.98027
+  },
+  "per_manipulation_breakdown": {
+    "authentic": {
+      "sample_count": 1,
+      "mean_dice": 1.0,
+      "mean_recall": 1.0,
+      "mean_precision": 1.0,
+      "tp_pixels": 0,
+      "fp_pixels": 0,
+      "fn_pixels": 0,
+      "tn_pixels": 16384
+    },
+    "copy-move": {
+      "sample_count": 1,
+      "mean_dice": 0.5678,
+      "mean_recall": 0.4112,
+      "mean_precision": 0.9171,
+      "tp_pixels": 199,
+      "fp_pixels": 18,
+      "fn_pixels": 285,
+      "tn_pixels": 15882
+    },
+    "splicing": {
+      "sample_count": 1,
+      "mean_dice": 0.0876,
+      "mean_recall": 0.0458,
+      "mean_precision": 1.0,
+      "tp_pixels": 32,
+      "fp_pixels": 0,
+      "fn_pixels": 667,
+      "tn_pixels": 15685
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "synthetic_auth_005",
+      "manipulation_type": "authentic",
+      "class_label": "authentic",
+      "diagnostic_plot": "experiments\\visualizations\\exp0_baseline\\synthetic_auth_005_diagnostic.png",
+      "metrics": {
+        "dice": 1.0,
+        "iou": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "specificity": 1.0
+      },
+      "pixel_counts": {
+        "tp_pixels": 0,
+        "fp_pixels": 0,
+        "fn_pixels": 0,
+        "tn_pixels": 16384,
+        "total_pixels": 16384
+      },
+      "spatial_analysis": {
+        "has_tamper": false,
+        "boundary_fn_ratio": 0.0,
+        "interior_fn_ratio": 0.0,
+        "boundary_fp_ratio": 0.0,
+        "interior_fp_ratio": 0.0
+      }
+    },
+    {
+      "sample_id": "synthetic_cm_002",
+      "manipulation_type": "copy-move",
+      "class_label": "tampered",
+      "diagnostic_plot": "experiments\\visualizations\\exp0_baseline\\synthetic_cm_002_diagnostic.png",
+      "metrics": {
+        "dice": 0.5677603422870527,
+        "iou": 0.39641434255051505,
+        "precision": 0.9170506908216357,
+        "recall": 0.4111570247084386,
+        "f1": 0.5677602994597113,
+        "specificity": 0.9988679245220197
+      },
+      "pixel_counts": {
+        "tp_pixels": 199,
+        "fp_pixels": 18,
+        "fn_pixels": 285,
+        "tn_pixels": 15882,
+        "total_pixels": 16384
+      },
+      "spatial_analysis": {
+        "has_tamper": true,
+        "total_fn": 285,
+        "boundary_fn_ratio": 0.6246,
+        "interior_fn_ratio": 0.3754
+      }
+    },
+    {
+      "sample_id": "synthetic_splice_002",
+      "manipulation_type": "splicing",
+      "class_label": "tampered",
+      "diagnostic_plot": "experiments\\visualizations\\exp0_baseline\\synthetic_splice_002_diagnostic.png",
+      "metrics": {
+        "dice": 0.08755129957762636,
+        "iou": 0.045779685258114496,
+        "precision": 0.999999996875,
+        "recall": 0.045779685258114496,
+        "f1": 0.08755129119378176,
+        "specificity": 0.9999999999936244
+      },
+      "pixel_counts": {
+        "tp_pixels": 32,
+        "fp_pixels": 0,
+        "fn_pixels": 667,
+        "tn_pixels": 15685,
+        "total_pixels": 16384
+      },
+      "spatial_analysis": {
+        "has_tamper": true,
+        "total_fn": 667,
+        "boundary_fn_ratio": 0.4618,
+        "interior_fn_ratio": 0.5382
+      }
+    }
+  ]
+}

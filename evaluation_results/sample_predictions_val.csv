@@ -1,0 +1,3 @@
+sample_id,manipulation_type,class_label,source_group_id,dice,iou,precision,recall,f1,specificity
+synthetic_auth_001,authentic,authentic,synthetic_auth_001,0.0,0.0,0.0,1.0,0.0,0.9911
+synthetic_cm_001,copy-move,tampered,synthetic_cm_001,0.0,0.0,0.0,0.0,0.0,0.9931

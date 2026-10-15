@@ -1,0 +1,91 @@
+[
+  {
+    "scenario": 1,
+    "name": "Genuine image with valid authentication information",
+    "expected_state": "VERIFIED_AUTHENTIC",
+    "actual_state": "VERIFIED_AUTHENTIC",
+    "passed": true,
+    "details": "Signature valid, hash verified, AI clean. Verified=True"
+  },
+  {
+    "scenario": 2,
+    "name": "Tampered image with valid original authentication reference",
+    "expected_state": [
+      "AUTHENTICATED_TAMPERED",
+      "FORGERY_UNAUTHENTICATED_SOURCE"
+    ],
+    "actual_state": "FORGERY_UNAUTHENTICATED_SOURCE",
+    "passed": true,
+    "details": "Hash mismatch detected. AI localized tampering: True"
+  },
+  {
+    "scenario": 3,
+    "name": "Tampered image without verifiable provenance",
+    "expected_state": "FORGERY_UNAUTHENTICATED_SOURCE",
+    "actual_state": "FORGERY_UNAUTHENTICATED_SOURCE",
+    "passed": true,
+    "details": "No watermark present; AI detected tampering: True"
+  },
+  {
+    "scenario": 4,
+    "name": "Invalid signature (Wrong/Untrusted Public Key)",
+    "expected_state": [
+      "INVALID_SIGNATURE_CLEAN",
+      "FORGERY_UNAUTHENTICATED_SOURCE"
+    ],
+    "actual_state": "INVALID_SIGNATURE_CLEAN",
+    "passed": true,
+    "details": "Signature verification rejected: INVALID"
+  },
+  {
+    "scenario": 5,
+    "name": "Missing or unreadable watermark on clean image",
+    "expected_state": "UNWATERMARKED_CLEAN",
+    "actual_state": "UNWATERMARKED_CLEAN",
+    "passed": true,
+    "details": "Unprotected image correctly flagged clean but unverified."
+  },
+  {
+    "scenario": 6,
+    "name": "Authentic image with low threshold (AI boundary noise test)",
+    "expected_state": "FORGERY_UNAUTHENTICATED_SOURCE",
+    "actual_state": "FORGERY_UNAUTHENTICATED_SOURCE",
+    "passed": true,
+    "details": "Strict guardrail: low threshold triggered AI tamper, unwatermarked image rejected."
+  },
+  {
+    "scenario": 7,
+    "name": "Subtle 1-pixel alteration (Global hash mismatch, no AI localization)",
+    "expected_state": [
+      "INTEGRITY_MISMATCH_NO_LOCALIZATION",
+      "AUTHENTICATED_TAMPERED"
+    ],
+    "actual_state": "INTEGRITY_MISMATCH_NO_LOCALIZATION",
+    "passed": true,
+    "details": "Hash flipped; no large spliced object detected."
+  },
+  {
+    "scenario": 8,
+    "name": "Non-existent model key requested",
+    "expected_state": "MODEL_UNAVAILABLE",
+    "actual_state": "MODEL_UNAVAILABLE",
+    "passed": true,
+    "details": "Service handles unknown model gracefully without crashing server."
+  },
+  {
+    "scenario": 9,
+    "name": "Invalid non-image file upload rejected",
+    "expected_status": 400,
+    "actual_status": 400,
+    "passed": true,
+    "details": "Upload safely blocked with HTTP 400: Unsupported file extension '.sh'. Supported formats: .bmp, .jpeg, .jpg, .png, .tif, .tiff, .webp."
+  },
+  {
+    "scenario": 10,
+    "name": "Forensic Markdown report generation and download",
+    "expected_status": 200,
+    "actual_status": 200,
+    "passed": true,
+    "details": "Served report attachment with length 3382 bytes."
+  }
+]

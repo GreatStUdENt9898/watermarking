@@ -70,6 +70,15 @@ def create_app() -> FastAPI:
     if STATIC_DIR.exists():
         app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+    # Mount inference outputs and test images for direct inspection
+    out_dir = Path("inference_output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/inference_output", StaticFiles(directory=str(out_dir)), name="inference_output")
+
+    test_dir = Path("test_images")
+    test_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/test_images", StaticFiles(directory=str(test_dir)), name="test_images")
+
     # Serve Single-Page Frontend Dashboard
     @app.get("/")
     def index():

@@ -193,3 +193,30 @@ class ResearchEvaluationResponse(BaseModel):
     aggregate_metrics: Dict[str, float]
     per_manipulation_breakdown: Dict[str, Any]
     samples: List[ResearchSampleResultSchema]
+
+
+# ---------------------------------------------------------------------------
+# Test Folder Inference Schemas
+# ---------------------------------------------------------------------------
+class TestFolderImageItem(BaseModel):
+    filename: str
+    file_size_bytes: int
+    width: Optional[int] = None
+    height: Optional[int] = None
+
+
+class TestFolderRunRequest(BaseModel):
+    folder_path: str = Field(default="test_images", description="Relative or absolute path to test images folder")
+    model_keys: Optional[List[str]] = Field(default=None, description="List of model keys or None for all")
+    threshold: Optional[float] = Field(default=None, description="Optional override threshold (None for calibrated)")
+
+
+class TestFolderRunResponse(BaseModel):
+    status: str
+    folder: str
+    images_found: int
+    total_runs: int
+    results: List[Dict[str, Any]]
+    summary_file_json: Optional[str] = None
+    summary_file_csv: Optional[str] = None
+

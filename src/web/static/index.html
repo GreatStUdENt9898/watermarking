@@ -390,6 +390,65 @@
       color: var(--text-dim);
       margin-top: auto;
     }
+
+    /* Inspection Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      max-width: 95vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 1.5rem;
+      overflow-y: auto;
+      text-align: center;
+    }
+    .modal-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .image-preview-chip {
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .chip-thumb {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #1f293d;
+    }
   </style>
 </head>
 <body>
@@ -410,6 +469,7 @@
         <button class="nav-btn" onclick="switchTab('comparison')"><span>📈</span> Model Benchmarks</button>
         <button class="nav-btn" onclick="switchTab('evaluation')"><span>🔬</span> Research Evaluation</button>
         <button class="nav-btn" onclick="switchTab('watermarking')"><span>🔐</span> Watermark Studio</button>
+        <button class="nav-btn" onclick="switchTab('test-folder')"><span>📁</span> Test-Images Folder</button>
       </nav>
     </div>
   </header>
@@ -640,6 +700,38 @@
         </div>
       </div>
 
+      <!-- HELD-OUT TEST SPLIT LEADERBOARD -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title"><span>🏅</span> Held-Out Test Split Leaderboard (Untouched Split N=4)</div>
+          <span style="font-size: 0.75rem; color: #38bdf8; font-family: var(--mono);">Score = 100 × (0.40·Dice + 0.30·Rec + 0.20·IoU + 0.10·Spec)</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Model Architecture</th>
+                <th>Training Stage</th>
+                <th>Calibrated τ</th>
+                <th>Tamper Dice</th>
+                <th>Tamper IoU</th>
+                <th>Tamper Recall</th>
+                <th>Tamper Prec.</th>
+                <th>Authentic Spec.</th>
+                <th>False Alarm</th>
+                <th>ROC-AUC</th>
+                <th>Latency (FPS)</th>
+                <th>Params</th>
+                <th>Score (/100)</th>
+              </tr>
+            </thead>
+            <tbody id="test-leaderboard-table">
+              <tr><td colspan="13" style="text-align: center;">Loading held-out test split records...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
@@ -800,6 +892,116 @@
       </div>
     </section>
 
+    <!-- TAB 6: TEST-IMAGES FOLDER INFERENCE -->
+    <section id="tab-test-folder" class="tab-panel">
+      <!-- Folder Header & Controls -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title"><span>📁</span> Manual Test-Images Folder Inference</div>
+          <span class="badge-pill badge-pill-info" style="font-family: var(--mono); font-size: 0.75rem;">Designated Folder: test_images/</span>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Place suspect test images directly into the local <code style="color: #38bdf8; background: #0d1322; padding: 2px 6px; border-radius: 4px;">test_images/</code> folder. The inference engine discovers valid images, runs multi-model or single-model tampering localization, and saves heatmaps, thresholded masks, overlays, 4-panel diagnostic boards, and CSV/JSON summaries to <code style="color: #34d399; background: #0d1322; padding: 2px 6px; border-radius: 4px;">inference_output/</code>.
+        </p>
+
+        <div class="grid-3" style="align-items: end; gap: 1rem;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="tf-model-select">Target Model Architecture</label>
+            <select id="tf-model-select" class="form-control">
+              <option value="all">⚡ All Registered Models (Multi-Model Benchmark)</option>
+              <option value="mvss_net">MVSS-Net Dual-Stream (Winner, τ=0.9998)</option>
+              <option value="deeplab">DeepLabV3 ResNet-50 (Retrained, τ=0.9500)</option>
+              <option value="deeplabv3plus">DeepLabV3+ ResNet-50 (Retrained, τ=0.9900)</option>
+              <option value="resnet_fcn">ResNet-50 FCN (Retrained, τ=0.5000)</option>
+              <option value="transformer">TransForensics SegFormer (Retrained, τ=0.6000)</option>
+              <option value="unet">U-Net Baseline (Retrained, τ=0.9900)</option>
+            </select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="tf-threshold-input">Custom Threshold (Optional)</label>
+            <input type="number" id="tf-threshold-input" class="form-control" placeholder="Leave empty for calibrated τ" step="0.01" min="0.01" max="0.9999">
+          </div>
+
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btn-run-tf" class="btn btn-primary" style="flex: 1;" onclick="runTestFolderInference()">
+              <span>🚀</span> Run Folder Inference
+            </button>
+            <button class="btn btn-secondary" onclick="loadTestFolderImages()" title="Refresh Discovered Files">
+              <span>🔄</span> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="tf-spinner" style="display: none; margin-top: 1rem; align-items: center; gap: 0.75rem; color: #38bdf8; font-size: 0.85rem;">
+          <div class="spinner"></div>
+          <span>Processing test images across forensic models... Generating diagnostic panels and summaries...</span>
+        </div>
+      </div>
+
+      <!-- Discovered Files in test_images/ -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title"><span>🖼️</span> Discovered Images in test_images/ (<span id="tf-img-count">0</span>)</div>
+          <div style="font-size: 0.75rem; color: var(--text-muted);">Non-destructive: original files are strictly read-only</div>
+        </div>
+        <div id="tf-images-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.75rem;">
+          <div style="color: var(--text-muted); font-size: 0.825rem;">Checking folder contents...</div>
+        </div>
+      </div>
+
+      <!-- Batch Execution Results -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card-header">
+          <div class="card-title"><span>📋</span> Batch Inference Results & Diagnostics</div>
+          <div style="display: flex; gap: 0.5rem;">
+            <a href="/inference_output/batch_summary.csv" download="batch_summary.csv" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.7rem;">
+              <span>📥</span> Download CSV
+            </a>
+            <a href="/inference_output/batch_summary.json" download="batch_summary.json" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.7rem;">
+              <span>📋</span> Download JSON
+            </a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Image</th>
+                <th>Model</th>
+                <th>Verdict</th>
+                <th>Tamper Area (%)</th>
+                <th>Tamper Pixels</th>
+                <th>Max Probability</th>
+                <th>Threshold</th>
+                <th>Latency</th>
+                <th>Inspection Board</th>
+              </tr>
+            </thead>
+            <tbody id="tf-results-table">
+              <tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No folder inference executed yet. Click "Run Folder Inference" above.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inspection Modal Overlay -->
+    <div id="inspection-modal" class="modal-overlay" onclick="closeInspectionModal(event)">
+      <div class="modal-container" onclick="event.stopPropagation()">
+        <div class="modal-header">
+          <div id="modal-title" style="font-weight: 700; font-size: 1rem; color: #fff;">4-Panel Forensic Diagnostic Board</div>
+          <button class="btn btn-secondary" style="padding: 0.25rem 0.6rem; font-size: 0.8rem;" onclick="closeInspectionModal()">✕ Close</button>
+        </div>
+        <div class="modal-body">
+          <img id="modal-image" src="" alt="Forensic Inspection Diagnostic Board">
+          <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+            Panel Layout: <strong>[Original Image] · [Calibrated Heatmap] · [Binary Tamper Mask] · [Forensic Alpha Overlay]</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <!-- Footer -->
@@ -828,9 +1030,16 @@
         }
       });
 
-      if (tabName === 'comparison') loadLeaderboard();
+      if (tabName === 'comparison') {
+        loadLeaderboard();
+        loadTestLeaderboard();
+      }
       if (tabName === 'evaluation') loadEvaluationData();
       if (tabName === 'dashboard') loadDashboardModels();
+      if (tabName === 'test-folder') {
+        loadTestFolderImages();
+        loadTestFolderStatus();
+      }
     }
 
     function handleFileSelect(event) {
@@ -1212,6 +1421,212 @@
       } catch (err) {
         alert("Error transferring image to analysis: " + err.message);
       }
+    }
+
+    // Held-Out Test Set Leaderboard
+    async function loadTestLeaderboard() {
+      try {
+        const res = await fetch('/api/benchmarks/leaderboard-test');
+        if (!res.ok) return;
+        const data = await res.json();
+        const tbody = document.getElementById('test-leaderboard-table');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (!data || data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="13" style="text-align: center; color: var(--text-muted);">No held-out test split records available.</td></tr>';
+          return;
+        }
+
+        data.forEach(item => {
+          const row = document.createElement('tr');
+          const isWinner = item.architecture_family === 'mvss_net' && item.training_stage && item.training_stage.includes('Winner');
+          const isBaseline = item.training_stage && item.training_stage.includes('Baseline');
+
+          const fmt = (v) => (v !== null && v !== undefined ? Number(v).toFixed(4) : 'N/A');
+          const fmtPct = (v) => (v !== null && v !== undefined ? Number(v).toFixed(2) + '%' : 'N/A');
+          const score = Number(item.score_out_of_100 || 0);
+
+          let scoreColor = '#34d399';
+          if (score < 1.0) scoreColor = '#f87171';
+          else if (score < 40.0) scoreColor = '#fbbf24';
+          else if (score < 70.0) scoreColor = '#38bdf8';
+
+          row.innerHTML = `
+            <td style="font-weight: 700; color: #fff;">
+              ${item.model_name}
+              ${isWinner ? '<span class="badge-pill badge-pill-info" style="margin-left: 6px; font-size: 0.65rem;">Winner</span>' : ''}
+              ${isBaseline ? '<span class="badge-pill badge-pill-warning" style="margin-left: 6px; font-size: 0.65rem;">3-Epoch</span>' : ''}
+            </td>
+            <td style="font-size: 0.775rem; color: var(--text-muted);">${item.training_stage || 'N/A'}</td>
+            <td class="table-mono" style="color: #38bdf8; font-weight: 600;">τ = ${item.threshold_tau}</td>
+            <td class="table-mono" style="font-weight: 700; color: ${item.tamper_dice > 0 ? '#34d399' : 'var(--text-muted)'};">${fmt(item.tamper_dice)}</td>
+            <td class="table-mono">${fmt(item.tamper_iou)}</td>
+            <td class="table-mono" style="color: ${item.tamper_recall > 0.5 ? '#34d399' : (item.tamper_recall === 0 ? '#f87171' : 'inherit')};">${fmt(item.tamper_recall)}</td>
+            <td class="table-mono">${fmt(item.tamper_precision)}</td>
+            <td class="table-mono">${fmt(item.auth_specificity)}</td>
+            <td class="table-mono" style="color: ${item.auth_fpr_percent === 0 ? '#34d399' : '#fbbf24'};">${fmtPct(item.auth_fpr_percent)}</td>
+            <td class="table-mono">${fmt(item.pixel_roc_auc)}</td>
+            <td class="table-mono" style="font-size: 0.775rem;">${item.latency_ms} ms (${item.throughput_fps} FPS)</td>
+            <td class="table-mono">${item.params_m}M</td>
+            <td class="table-mono" style="font-weight: 800; font-size: 0.95rem; color: ${scoreColor};">
+              ${score.toFixed(2)}
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (e) {
+        console.error("Test leaderboard load error", e);
+      }
+    }
+
+    // Test Folder Operations
+    async function loadTestFolderImages() {
+      try {
+        const res = await fetch('/api/test-folder/images');
+        if (!res.ok) return;
+        const images = await res.json();
+        const countElem = document.getElementById('tf-img-count');
+        if (countElem) countElem.textContent = images.length;
+        const grid = document.getElementById('tf-images-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+
+        if (images.length === 0) {
+          grid.innerHTML = '<div style="color: var(--text-muted); font-size: 0.825rem; grid-column: 1 / -1;">No images found in test_images/ folder. Place PNG/JPG files there to test.</div>';
+          return;
+        }
+
+        images.forEach(img => {
+          const chip = document.createElement('div');
+          chip.className = 'image-preview-chip';
+          chip.innerHTML = `
+            <img src="/test_images/${img.filename}" class="chip-thumb" onerror="this.src=''">
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-weight: 600; font-size: 0.8rem; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${img.filename}</div>
+              <div style="font-size: 0.72rem; color: var(--text-muted); font-family: var(--mono);">
+                ${img.width ? `${img.width}×${img.height} px · ` : ''}${(img.file_size_bytes/1024).toFixed(1)} KB
+              </div>
+            </div>
+          `;
+          grid.appendChild(chip);
+        });
+      } catch (e) {
+        console.error("Error loading test folder images", e);
+      }
+    }
+
+    async function loadTestFolderStatus() {
+      try {
+        const res = await fetch('/api/test-folder/status');
+        if (!res.ok) return;
+        const data = await res.json();
+        const runs = Array.isArray(data.summary) ? data.summary : (data.summary && data.summary.runs ? data.summary.runs : []);
+        if (runs.length > 0) {
+          renderTestFolderResults(runs);
+        }
+      } catch (e) {
+        console.error("Error loading test folder status", e);
+      }
+    }
+
+    function renderTestFolderResults(runs) {
+      const tbody = document.getElementById('tf-results-table');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (!runs || runs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; color: var(--text-muted);">No folder inference runs recorded yet.</td></tr>';
+        return;
+      }
+
+      runs.forEach(r => {
+        const row = document.createElement('tr');
+        const isTampered = r.verdict === 'TAMPERED';
+        const badgeClass = isTampered ? 'badge-pill-danger' : 'badge-pill-success';
+        const panelWebUrl = `/inference_output/${r.stem}_${r.model_key}_panel.png`;
+
+        row.innerHTML = `
+          <td style="font-weight: 600; color: #fff; font-size: 0.825rem;">
+            ${r.stem || 'sample'}
+          </td>
+          <td style="color: #38bdf8; font-weight: 600; font-family: var(--mono); font-size: 0.8rem;">
+            ${r.model_key}
+          </td>
+          <td>
+            <span class="badge-pill ${badgeClass}">
+              ${r.verdict}
+            </span>
+          </td>
+          <td class="table-mono" style="font-weight: 700; color: ${isTampered ? '#f87171' : '#34d399'};">
+            ${(r.tamper_ratio * 100).toFixed(3)}%
+          </td>
+          <td class="table-mono">${(r.tamper_pixel_count || 0).toLocaleString()} px</td>
+          <td class="table-mono">${r.max_probability !== undefined ? Number(r.max_probability).toFixed(4) : 'N/A'}</td>
+          <td class="table-mono" style="color: var(--text-muted);">τ=${r.threshold}</td>
+          <td class="table-mono">${r.latency_ms} ms</td>
+          <td>
+            <button class="btn btn-secondary" style="font-size: 0.72rem; padding: 0.3rem 0.6rem;" onclick="openInspectionModal('${panelWebUrl}', 'Diagnostic Board: ${r.stem} (${r.model_key})')">
+              <span>🔍</span> 4-Panel Board
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    async function runTestFolderInference() {
+      const btn = document.getElementById('btn-run-tf');
+      const spinner = document.getElementById('tf-spinner');
+      const modelVal = document.getElementById('tf-model-select').value;
+      const thInput = document.getElementById('tf-threshold-input').value;
+      const thresholdVal = thInput.trim() ? parseFloat(thInput) : null;
+
+      btn.disabled = true;
+      spinner.style.display = 'flex';
+
+      try {
+        const body = {
+          folder_path: "test_images",
+          model_keys: modelVal === 'all' ? null : [modelVal],
+          threshold: thresholdVal
+        };
+
+        const res = await fetch('/api/test-folder/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          alert("Folder Inference Failed: " + (err.detail || 'Server error'));
+          return;
+        }
+
+        const data = await res.json();
+        renderTestFolderResults(data.results);
+        alert(`Folder Inference Complete! Processed ${data.images_found} images across ${data.total_runs} run(s).`);
+      } catch (err) {
+        alert("Network or inference error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        spinner.style.display = 'none';
+      }
+    }
+
+    function openInspectionModal(imgUrl, title) {
+      const modal = document.getElementById('inspection-modal');
+      const img = document.getElementById('modal-image');
+      const titleElem = document.getElementById('modal-title');
+      if (title && titleElem) titleElem.textContent = title;
+      if (img) img.src = imgUrl;
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeInspectionModal(event) {
+      const modal = document.getElementById('inspection-modal');
+      if (modal) modal.classList.remove('open');
     }
 
     // Initialize Dashboard on load

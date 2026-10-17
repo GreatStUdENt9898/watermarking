@@ -55,6 +55,7 @@ MANIFEST_PATH: Path = BASE_DIR / "data" / "processed" / "dataset_manifest.csv"
 VAL_SPLIT_PATH: Path = BASE_DIR / "data" / "splits" / "val.csv"
 TEST_SPLIT_PATH: Path = BASE_DIR / "data" / "splits" / "test.csv"
 LEADERBOARD_JSON_PATH: Path = BASE_DIR / "benchmark_results" / "benchmark_leaderboard.json"
+TEST_LEADERBOARD_JSON_PATH: Path = BASE_DIR / "benchmark_results" / "test_set_leaderboard.json"
 PER_MANIPULATION_JSON_PATH: Path = BASE_DIR / "benchmark_results" / "per_manipulation_breakdown.json"
 WATERMARK_BENCHMARK_JSON_PATH: Path = (
     BASE_DIR / "benchmark_results" / "watermarking" / "watermark_benchmark_results.json"

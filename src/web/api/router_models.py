@@ -27,6 +27,12 @@ def get_leaderboard_endpoint():
     return ModelService.get_leaderboard_data()
 
 
+@router.get("/benchmarks/leaderboard-test", response_model=Any)
+def get_test_leaderboard_endpoint():
+    """Returns empirical held-out test split benchmark metrics and 0-100 forensic scores."""
+    return ModelService.get_test_leaderboard_data()
+
+
 @router.get("/benchmarks/watermarking", response_model=Any)
 def get_watermarking_benchmark_endpoint():
     """Returns empirical imperceptibility and robustness benchmarks across DCT, DWT, and LSB under 10 attacks."""

@@ -2,16 +2,22 @@
 API Router: Image Analysis, Watermarking, and Tamper Localization.
 Endpoints for analyzing images, embedding invisible watermarks, and verifying container authenticity.
 """
+import json
 from pathlib import Path
-from typing import Optional
+from typing import Any, Dict, List, Optional
+import cv2
 from fastapi import APIRouter, File, Form, HTTPException, Response, UploadFile
 
+from inference import SUPPORTED_EXTENSIONS, run_folder_inference
 from src.security.crypto import CryptoSigner, KeyManager, compute_image_sha256
 from src.security.payload import AuthenticationPayload
 from src.security.watermark.dct import DCTWatermarker
 from src.utils.logger import get_logger
 from src.web.schemas import (
     FullAnalysisResponse,
+    TestFolderImageItem,
+    TestFolderRunRequest,
+    TestFolderRunResponse,
     WatermarkEmbedResponse,
 )
 from src.web.services.analysis_service import (
@@ -147,3 +153,93 @@ def get_default_public_key_endpoint():
             except Exception:
                 pass
     return {"public_key_pem": None}
+
+
+# ---------------------------------------------------------------------------
+# Test Images Folder Inference Endpoints
+# ---------------------------------------------------------------------------
+@router.get("/test-folder/images", response_model=List[TestFolderImageItem])
+def list_test_folder_images_endpoint(folder_path: str = "test_images"):
+    """Lists all discovery candidate images currently present in the designated test folder."""
+    folder = Path(folder_path)
+    if not folder.exists() or not folder.is_dir():
+        return []
+    items = []
+    for f in sorted(folder.iterdir()):
+        if f.is_file() and f.suffix.lower() in SUPPORTED_EXTENSIONS:
+            if any(f.stem.endswith(sfx) for sfx in ["_heatmap", "_mask", "_overlay", "_panel"]):
+                continue
+            w, h = None, None
+            try:
+                img = cv2.imread(str(f))
+                if img is not None:
+                    h, w = img.shape[:2]
+            except Exception:
+                pass
+            items.append(
+                TestFolderImageItem(
+                    filename=f.name,
+                    file_size_bytes=f.stat().st_size,
+                    width=w,
+                    height=h,
+                )
+            )
+    return items
+
+
+@router.get("/test-folder/status")
+def get_test_folder_status_endpoint(folder_path: str = "test_images"):
+    """Checks the status of the test-image folder and returns latest inference run summary if present."""
+    folder = Path(folder_path)
+    img_count = 0
+    if folder.exists() and folder.is_dir():
+        img_count = sum(
+            1
+            for f in folder.iterdir()
+            if f.is_file()
+            and f.suffix.lower() in SUPPORTED_EXTENSIONS
+            and not any(f.stem.endswith(s) for s in ["_heatmap", "_mask", "_overlay", "_panel"])
+        )
+
+    summary_p = Path("inference_output/batch_summary.json")
+    has_summary = summary_p.exists()
+    latest_summary = None
+    if has_summary:
+        try:
+            with open(summary_p, "r", encoding="utf-8") as f:
+                latest_summary = json.load(f)
+        except Exception:
+            pass
+
+    return {
+        "folder": str(folder),
+        "exists": folder.exists(),
+        "image_count": img_count,
+        "has_recent_run": has_summary,
+        "summary": latest_summary,
+    }
+
+
+@router.post("/test-folder/run", response_model=TestFolderRunResponse)
+def run_test_folder_endpoint(req: TestFolderRunRequest):
+    """Executes multi-model pixel-level forensic inference over all images in the designated test folder."""
+    try:
+        res = run_folder_inference(
+            folder_path=req.folder_path,
+            output_dir=Path("inference_output"),
+            model_keys=req.model_keys,
+            threshold=req.threshold,
+        )
+        return TestFolderRunResponse(
+            status=res.get("status", "SUCCESS"),
+            folder=res.get("folder", req.folder_path),
+            images_found=res.get("images_found", 0),
+            total_runs=res.get("total_runs", len(res.get("results", []))),
+            results=res.get("results", []),
+            summary_file_json=res.get("summary_file_json"),
+            summary_file_csv=res.get("summary_file_csv"),
+        )
+    except Exception as e:
+        logger.error(f"Error running folder inference: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail=str(e))
+

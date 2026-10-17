@@ -85,6 +85,11 @@ class ModelRegistry:
         return result
 
     @classmethod
+    def is_registered(cls, name: str) -> bool:
+        """Returns True if the given model name is registered."""
+        return name.lower() in cls._REGISTRY
+
+    @classmethod
     def get_entry(cls, name: str) -> Dict[str, Any]:
         """Returns raw registry entry for a model."""
         return cls._REGISTRY[name.lower()]

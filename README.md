@@ -202,15 +202,33 @@ python authenticate.py benchmark-watermark \
   --out-dir benchmark_results/watermarking
 ```
 
+### 6. Manual Test-Images Folder Workflow
+Place suspect images into `test_images/` and execute multi-model or single-model forensic localization:
+```bash
+# Run all 6 registered forensic models on all images in test_images/
+python inference.py --folder test_images --model all
+
+# Run specific retrained model with calibrated threshold
+python inference.py --folder test_images --model deeplab
+
+# Inspect outputs (4-panel diagnostic boards, masks, heatmaps, overlays)
+# Results, CSV summary, and JSON summary are generated in:
+# inference_output/batch_summary.csv
+# inference_output/batch_summary.json
+```
+
 ---
 
 ## 7. Testing & Verification
 
-The test suite covers dataset splitting, transforms, data validators, baseline architectures, advanced image forensics models, cryptographic signatures, watermarking, and the web API.
+The test suite covers dataset splitting, transforms, data validators, baseline architectures, advanced image forensics models, cryptographic signatures, watermarking, edge cases, and the web API.
 
 ```bash
-# Run entire test suite (68 tests)
+# Run entire test suite (83 tests)
 python -m unittest discover -s tests -v
+
+# Run End-to-End Forensic Pipeline edge-case suite (15 scenarios)
+python -m unittest tests/test_e2e_forensic_pipeline.py -v
 
 # Run web backend API tests specifically (13 tests)
 python -m unittest tests/test_web_backend.py -v
@@ -223,8 +241,9 @@ python -m unittest tests/test_benchmark_models.py tests/test_mvss_net.py tests/t
 ```
 
 **Test Suite Results:**
-- **68 of 68 tests passing (100% OK, 0 failures, 0 errors).**
-- Execution time: ~15 seconds.
+- **83 of 83 tests passing (100% OK, 0 failures, 0 errors).**
+- Execution time: ~90 seconds.
+- Full Audit & Repair Documentation: [MODEL_AUDIT_AND_REPAIR_REPORT.md](file:///c:/Users/Abhay/OneDrive/Desktop/watermarking/MODEL_AUDIT_AND_REPAIR_REPORT.md).
 
 ---
 

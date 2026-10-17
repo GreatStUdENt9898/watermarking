@@ -197,6 +197,18 @@ class ModelService:
         )
 
     @staticmethod
+    def get_test_leaderboard_data() -> List[Dict[str, Any]]:
+        """Loads verified held-out test split leaderboard records with 0-100 scores."""
+        from src.web.config import TEST_LEADERBOARD_JSON_PATH
+        if TEST_LEADERBOARD_JSON_PATH.exists():
+            try:
+                with open(TEST_LEADERBOARD_JSON_PATH, "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as e:
+                logger.error(f"Failed to read test leaderboard JSON: {e}")
+        return []
+
+    @staticmethod
     def get_watermarking_benchmark_data() -> Dict[str, Any]:
         """Loads empirical watermarking quality & robustness results."""
         if WATERMARK_BENCHMARK_JSON_PATH.exists():

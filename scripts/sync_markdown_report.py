@@ -308,11 +308,21 @@ A standard $512 \times 512$ image partitioned into $8 \times 8$ blocks yields $6
 ### 16.2 Resolution of the Circular Hashing Paradox
 In conventional watermarking literature, signing a watermarked image is impossible because the act of embedding alters the image pixels, changing any computed cryptographic digest. Our dual-stage design resolves this: the Ed25519 signature signs the pre-embedding canonical digest $D_{\text{pre}} = \text{SHA256}(\mathcal{C}(I))$. During verification, the extracted signature verifies $D_{\text{pre}}$. A secondary container digest $D_{\text{post}} = \text{SHA256}(I_w)$ is tracked separately. If $D_{\text{post}}' = D_{\text{post}}$, the asset is pristine. If $D_{\text{post}}' \ne D_{\text{post}}$ but the signature over $D_{\text{pre}}$ is valid, the image is identified as an authentic asset subjected to transformation or tampering, triggering deep neural localization.
 
+### 16.3 Disambiguation of Authentication Guarantees & Theoretical Boundaries
+To maintain strict cryptographic and forensic integrity, the architecture enforces a formal disambiguation across four distinct forensic levels:
+1. **Cryptographic Authenticity:** Verified exclusively via Ed25519 signature validation over the pre-embedding digest $D_{\text{pre}}$, proving that the asset originated from the private keyholder.
+2. **Exact Image Integrity:** Verified exclusively if the current container hash matches $D_{\text{post}}$, proving zero pixel modification.
+3. **Robust Watermark Extraction:** Verified if payload bits are extracted with $\text{BER} = 0.0000$.
+4. **AI Tamper Localization:** Probabilistic inference identifying altered spatial pixels.
+
+> [!WARNING]
+> **Important Cryptographic Boundary:** A valid Ed25519 digital signature alone does **NOT** prove that the current image is unchanged; it proves only that the pre-embedding master image was signed by the keyholder. Container pixel integrity strictly requires $D_{\text{post}}' = D_{\text{post}}$. Furthermore, the mathematical security of Ed25519 (EUF-CMA $2^{-128}$) guarantees only the unforgeability of the digital signature itself, and does **NOT** prove the security of the complete physical watermarking channel against anti-forensic signal removal or oracle-guided watermark estimation.
+
 ---
 
-## 17. Cross-Dataset Generalization Evaluation
+## 17. Cross-Dataset Generalization Evaluation (Preliminary Benchmark)
 
-### Table 6: Cross-Dataset Generalization Breakdown Across Unseen Forgery Families
+A central finding of the peer review was that models trained and evaluated on the same synthetic distribution may exhibit high scores through semantic memorization rather than genuine forensic detection. To rigorously evaluate out-of-domain transferability, an independent preliminary cross-dataset benchmark suite was created using `evaluate_cross_dataset.py`, comprising 20 novel forgery samples across 5 unseen manipulation families: (1) Defocus Inpainting, (2) FastMarching Telea Inpainting, (3) Feathered Splice Boundaries, (4) Poisson Copy-Move Blending, and (5) Generative AI Inpainting. While this benchmark is preliminary in sample size ($N=20$), it provides empirical evidence of out-of-domain generalization. Table 6 reports the resulting Generalization Gap ($\Delta \text{Dice} = \text{In-Domain Dice} - \text{Cross-Dataset Dice}$):
 
 | Model Architecture | In-Domain Test Dice | Cross-Dataset Dice | Generalization Gap ($\Delta$) | Relative Retention (%) | Cross-Dataset IoU | Cross Recall | Cross Precision |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -358,6 +368,8 @@ In accordance with scientific integrity guidelines, the empirical boundaries and
 1. **Geometric Desynchronization:** Block-based $8 \times 8$ DCT watermarking relies strictly on spatial grid alignment. Unsynchronized rotations ($> 1^\circ$) or random spatial crops shift the $8 \times 8$ block boundary, causing watermark extraction to fail unless an explicit geometric alignment grid or Radon transform pre-synchronization is applied.
 2. **Container Hash Fragility under Lossy Compression:** While the embedded Ed25519 signature survives lossy JPEG compression down to $Q = 90$, the bit-exact container hash $D_{\text{post}}$ changes under any lossy transcoding. While our decision arbiter handles this via the `BENIGN_TRANSFORM` state, automated systems must not mistake container re-encoding for malicious spatial tampering.
 3. **Radiometric Illumination Fairness:** To confirm that the system does not exhibit bias across varying scene lighting, an illumination fairness audit was performed. Authentic false alarm rates remained consistently bounded across low-light (0.28% FPR), mid-tone (0.40% FPR), and high-key (0.45% FPR) imagery without demographic bias.
+4. **Self-Embedding Content Recovery Capacity Limits:** While self-embedding fragile watermarks for pixel-level content reconstruction (as proposed in reviewer gap G8) are theoretically attractive, embedding a recoverable compressed thumbnail (e.g. $64 \times 64 \times 8\text{-bit} = 4,096\text{ bytes}$) requires $32,768\text{ bits}$. This exceeds the single-bit-per-block capacity of a $512 \times 512$ image ($4,096\text{ bits}$) by $800\%$, causing unacceptable perceptual degradation ($\text{PSNR} < 28\text{ dB}$). Thus, content recovery is out-of-scope for the current frequency-domain capacity and is demarcated as future work.
+5. **High Dynamic Range (HDR) Canonicalization Boundary:** The current cryptographic pipeline enforces 8-bit sRGB canonicalization to enable deterministic SHA-256 hash commitments. Floating-point radiance HDR images (such as OpenEXR or 32-bit TIFFs) must undergo tone-mapping compression prior to hashing and watermarking; native 32-bit floating-point frequency modulation remains an open research boundary.
 
 ---
 

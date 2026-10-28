@@ -51,8 +51,16 @@ class DCTWatermarker(BaseWatermarker):
         # 2 bits per 8x8 block (one per pair)
         return num_blocks_y * num_blocks_x * 2
 
-    def _prepare_payload_bytes(self, payload: Union[bytes, AuthenticationPayload]) -> bytes:
+    def _prepare_payload_bytes(self, payload: Union[bytes, AuthenticationPayload], capacity: int) -> bytes:
         if isinstance(payload, AuthenticationPayload):
+            # If capacity is constrained (< 1096 bits) and payload is MODE_COMPACT (137 bytes = 1096 bits),
+            # adaptively switch to MODE_LOCATOR (64 bytes = 512 bits) so it fits into 128x128 images.
+            if payload.version == 2 and capacity < 1096 and capacity >= 512:
+                logger.info(
+                    f"Image capacity ({capacity} bits) < MODE_COMPACT (1096 bits). "
+                    f"Adapting payload to compact MODE_LOCATOR (512 bits) for container embedding."
+                )
+                payload.version = 3
             return payload.to_binary()
         return payload
 
@@ -60,12 +68,11 @@ class DCTWatermarker(BaseWatermarker):
         self, image: np.ndarray, payload: Union[bytes, AuthenticationPayload], **kwargs
     ) -> Tuple[np.ndarray, Dict[str, Any]]:
         t_start = time.perf_counter()
-        payload_bytes = self._prepare_payload_bytes(payload)
-        payload_bits = bytes_to_bits(payload_bytes)
-        num_bits = len(payload_bits)
-
         h, w = image.shape[:2]
         capacity = self.get_capacity_bits((h, w))
+        payload_bytes = self._prepare_payload_bytes(payload, capacity)
+        payload_bits = bytes_to_bits(payload_bytes)
+        num_bits = len(payload_bits)
 
         if num_bits > capacity:
             raise ValueError(
@@ -77,77 +84,105 @@ class DCTWatermarker(BaseWatermarker):
         repetition = max(1, capacity // num_bits)
         effective_bits_len = num_bits * repetition
 
-        # 1. Convert to YCrCb
-        img_ycrcb = cv2.cvtColor(image, cv2.COLOR_RGB2YCrCb).astype(np.float32)
-        y_channel = img_ycrcb[:, :, 0]
-
         bs = self.block_size
         ny = h // bs
         nx = w // bs
 
-        bit_idx = 0
-        for by in range(ny):
-            for bx in range(nx):
+        # Closed-loop adaptive embedding with verification feedback
+        current_delta = self.delta
+        max_attempts = kwargs.get("max_attempts", 3)
+        watermarked_rgb = None
+        attempt_stats = {}
+
+        for attempt in range(max_attempts):
+            # 1. Convert to YCrCb
+            img_ycrcb = cv2.cvtColor(image, cv2.COLOR_RGB2YCrCb).astype(np.float32)
+            y_channel = img_ycrcb[:, :, 0]
+
+            bit_idx = 0
+            for by in range(ny):
+                for bx in range(nx):
+                    if bit_idx >= effective_bits_len:
+                        break
+
+                    y_block = y_channel[by * bs : (by + 1) * bs, bx * bs : (bx + 1) * bs]
+                    dct_block = cv2.dct(y_block)
+
+                    # Embed Bit 1 in Pair 1
+                    if bit_idx < effective_bits_len:
+                        b1 = payload_bits[bit_idx % num_bits]
+                        u1, v1 = self.pair1[0]
+                        u2, v2 = self.pair1[1]
+                        c1 = dct_block[u1, v1]
+                        c2 = dct_block[u2, v2]
+
+                        if b1 == 1:
+                            if (c1 - c2) < current_delta:
+                                diff = current_delta - (c1 - c2)
+                                c1 += diff / 2.0
+                                c2 -= diff / 2.0
+                        else:
+                            if (c2 - c1) < current_delta:
+                                diff = current_delta - (c2 - c1)
+                                c2 += diff / 2.0
+                                c1 -= diff / 2.0
+
+                        dct_block[u1, v1] = c1
+                        dct_block[u2, v2] = c2
+                        bit_idx += 1
+
+                    # Embed Bit 2 in Pair 2
+                    if bit_idx < effective_bits_len:
+                        b2 = payload_bits[bit_idx % num_bits]
+                        u3, v3 = self.pair2[0]
+                        u4, v4 = self.pair2[1]
+                        c3 = dct_block[u3, v3]
+                        c4 = dct_block[u4, v4]
+
+                        if b2 == 1:
+                            if (c3 - c4) < current_delta:
+                                diff = current_delta - (c3 - c4)
+                                c3 += diff / 2.0
+                                c4 -= diff / 2.0
+                        else:
+                            if (c4 - c3) < current_delta:
+                                diff = current_delta - (c4 - c3)
+                                c4 += diff / 2.0
+                                c3 -= diff / 2.0
+
+                        dct_block[u3, v3] = c3
+                        dct_block[u4, v4] = c4
+                        bit_idx += 1
+
+                    y_channel[by * bs : (by + 1) * bs, bx * bs : (bx + 1) * bs] = cv2.idct(dct_block)
+
                 if bit_idx >= effective_bits_len:
                     break
 
-                y_block = y_channel[by * bs : (by + 1) * bs, bx * bs : (bx + 1) * bs]
-                dct_block = cv2.dct(y_block)
+            y_channel = np.clip(y_channel, 0, 255)
+            img_ycrcb[:, :, 0] = y_channel
+            candidate_rgb = cv2.cvtColor(img_ycrcb.astype(np.uint8), cv2.COLOR_YCrCb2RGB)
 
-                # Embed Bit 1 in Pair 1
-                if bit_idx < effective_bits_len:
-                    b1 = payload_bits[bit_idx % num_bits]
-                    u1, v1 = self.pair1[0]
-                    u2, v2 = self.pair1[1]
-                    c1 = dct_block[u1, v1]
-                    c2 = dct_block[u2, v2]
-
-                    if b1 == 1:
-                        if (c1 - c2) < self.delta:
-                            diff = self.delta - (c1 - c2)
-                            c1 += diff / 2.0
-                            c2 -= diff / 2.0
-                    else:
-                        if (c2 - c1) < self.delta:
-                            diff = self.delta - (c2 - c1)
-                            c2 += diff / 2.0
-                            c1 -= diff / 2.0
-
-                    dct_block[u1, v1] = c1
-                    dct_block[u2, v2] = c2
-                    bit_idx += 1
-
-                # Embed Bit 2 in Pair 2
-                if bit_idx < effective_bits_len:
-                    b2 = payload_bits[bit_idx % num_bits]
-                    u3, v3 = self.pair2[0]
-                    u4, v4 = self.pair2[1]
-                    c3 = dct_block[u3, v3]
-                    c4 = dct_block[u4, v4]
-
-                    if b2 == 1:
-                        if (c3 - c4) < self.delta:
-                            diff = self.delta - (c3 - c4)
-                            c3 += diff / 2.0
-                            c4 -= diff / 2.0
-                    else:
-                        if (c4 - c3) < self.delta:
-                            diff = self.delta - (c4 - c3)
-                            c4 += diff / 2.0
-                            c3 -= diff / 2.0
-
-                    dct_block[u3, v3] = c3
-                    dct_block[u4, v4] = c4
-                    bit_idx += 1
-
-                y_channel[by * bs : (by + 1) * bs, bx * bs : (bx + 1) * bs] = cv2.idct(dct_block)
-
-            if bit_idx >= effective_bits_len:
+            # Verification feedback check
+            _, verify_stats = self.extract(candidate_rgb)
+            if verify_stats.get("extraction_success", False):
+                watermarked_rgb = candidate_rgb
+                attempt_stats = {
+                    "verified_closed_loop": True,
+                    "attempts": attempt + 1,
+                    "final_delta": current_delta,
+                }
                 break
+            else:
+                current_delta += 4.0  # Adaptively increase delta for next attempt
 
-        y_channel = np.clip(y_channel, 0, 255)
-        img_ycrcb[:, :, 0] = y_channel
-        watermarked_rgb = cv2.cvtColor(img_ycrcb.astype(np.uint8), cv2.COLOR_YCrCb2RGB)
+        if watermarked_rgb is None:
+            watermarked_rgb = candidate_rgb
+            attempt_stats = {
+                "verified_closed_loop": False,
+                "attempts": max_attempts,
+                "final_delta": current_delta,
+            }
 
         elapsed_ms = (time.perf_counter() - t_start) * 1000.0
         psnr_val = compute_psnr(image, watermarked_rgb)
@@ -163,6 +198,7 @@ class DCTWatermarker(BaseWatermarker):
             "capacity_bits": capacity,
             "repetition_factor": repetition,
             "embedding_time_ms": round(elapsed_ms, 2),
+            **attempt_stats,
         }
 
         return watermarked_rgb, stats

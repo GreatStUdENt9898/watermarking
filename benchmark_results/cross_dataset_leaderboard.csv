@@ -1,0 +1,11 @@
+model_name,architecture_family,training_stage,threshold_tau,in_domain_test_dice,cross_dataset_dice,generalization_gap_delta_dice,cross_dataset_iou,cross_dataset_recall,cross_dataset_precision,cross_dataset_f1,auth_specificity,auth_fpr_percent,pixel_roc_auc,latency_ms,throughput_fps,params_m,score_out_of_100
+DeepLabV3 (Retrained + Pretrained),deeplab,Retrained (V2 Pretrained),0.95,0.8363,0.165,0.6713,0.0899,0.113,0.3056,0.165,0.9871,1.29,0.8628,123.2,8.12,39.63,21.66
+DeepLabV3+ (Retrained + Pretrained),deeplabv3plus,Retrained (V2 Pretrained),0.99,0.6745,0.217,0.4575,0.1217,0.1496,0.3946,0.217,0.9876,1.24,0.6954,126.99,7.87,40.35,25.48
+RFBNet (Retrained Focal Tversky),rfb_net,Retrained (V2 Focal Tversky),0.45,0.6521,0.2146,0.4375,0.1202,0.2767,0.1752,0.2146,0.9119,8.81,0.5483,74.32,13.46,0.96,28.41
+MVSS-Net (Exp 7 Winner),mvss_net,Optimized Forensic Winner,0.9998,0.6479,0.1442,0.5037,0.0777,0.1676,0.1266,0.1442,0.9159,8.41,0.7837,25.79,38.77,0.72,21.51
+U-Net (Retrained Focal Tversky),unet,Retrained (V2 Focal Tversky),0.99,0.4306,0.1212,0.3094,0.0645,0.1573,0.0986,0.1212,0.8955,10.45,0.4969,38.94,25.68,7.76,19.81
+SegFormer ViT (Retrained),transformer,Retrained (V2 Focal Tversky),0.6,0.1966,0.1223,0.0743,0.0651,0.1596,0.0992,0.1223,0.9124,8.76,0.5677,8.89,112.49,0.3,20.11
+ResNet-50 FCN (Retrained + Pretrained),resnet_fcn,Retrained (V2 Pretrained),0.5,0.1369,0.1305,0.0064,0.0698,0.1068,0.1677,0.1305,0.9677,3.23,0.551,109.78,9.11,32.95,19.49
+DeepLabV3+ Baseline (Prev 3-Epoch),deeplabv3plus,Previous Baseline (3-Epoch),0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.6757,130.42,7.67,40.35,0.0
+U-Net Baseline (Prev 3-Epoch),unet,Previous Baseline (3-Epoch),0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.3884,35.1,28.49,7.76,0.0
+ResNet-50 FCN Baseline (Prev 3-Epoch),resnet_fcn,Previous Baseline (3-Epoch),0.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.9307,95.12,10.51,32.95,0.0

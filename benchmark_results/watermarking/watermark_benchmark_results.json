@@ -5,7 +5,7 @@
     "imperceptibility": {
       "psnr_db": 41.48,
       "ssim": 0.9459,
-      "embedding_time_ms": 14.92
+      "embedding_time_ms": 45.12
     },
     "capacity_profile": {
       "payload_bytes": 137,
@@ -17,91 +17,141 @@
         "attack_name": "No Distortion (Clean)",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
         "attacked_psnr_db": 100.0,
-        "extraction_time_ms": 8.77
+        "extraction_time_ms": 15.34
       },
       {
         "attack_name": "JPEG Quality 95",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
         "attacked_psnr_db": 37.21,
-        "extraction_time_ms": 13.08
+        "extraction_time_ms": 14.5
       },
       {
         "attack_name": "JPEG Quality 85",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
-        "attacked_psnr_db": 35.83,
-        "extraction_time_ms": 7.05
+        "attacked_psnr_db": 35.84,
+        "extraction_time_ms": 14.67
       },
       {
         "attack_name": "JPEG Quality 70",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 34.57,
-        "extraction_time_ms": 10.3
+        "attacked_psnr_db": 34.56,
+        "extraction_time_ms": 14.87
       },
       {
         "attack_name": "JPEG Quality 50",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 33.66,
-        "extraction_time_ms": 7.77
+        "attacked_psnr_db": 33.65,
+        "extraction_time_ms": 14.16
       },
       {
         "attack_name": "Gaussian Noise (std=2)",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
-        "attacked_psnr_db": 41.78,
-        "extraction_time_ms": 7.15
+        "attacked_psnr_db": 41.76,
+        "extraction_time_ms": 13.7
       },
       {
         "attack_name": "Gaussian Noise (std=5)",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
-        "attacked_psnr_db": 34.09,
-        "extraction_time_ms": 6.08
+        "attacked_psnr_db": 34.11,
+        "extraction_time_ms": 13.42
       },
       {
         "attack_name": "Gaussian Blur (3x3)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 37.78,
-        "extraction_time_ms": 5.59
+        "attacked_psnr_db": 37.77,
+        "extraction_time_ms": 13.75
       },
       {
         "attack_name": "Resize Down-Up (0.9x)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 40.15,
-        "extraction_time_ms": 5.63
+        "attacked_psnr_db": 40.14,
+        "extraction_time_ms": 14.24
       },
       {
         "attack_name": "Resize Down-Up (0.8x)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 39.31,
-        "extraction_time_ms": 5.49
+        "attacked_psnr_db": 39.3,
+        "extraction_time_ms": 14.54
+      },
+      {
+        "attack_name": "Border Crop (5%)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 19.93,
+        "extraction_time_ms": 13.72
+      },
+      {
+        "attack_name": "Border Crop (10%)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 15.13,
+        "extraction_time_ms": 14.59
+      },
+      {
+        "attack_name": "Format Conversion (WEBP)",
+        "extraction_success": true,
+        "crc_verified": true,
+        "signature_verified": true,
+        "bit_error_rate": 0.0,
+        "bit_accuracy": 1.0,
+        "attacked_psnr_db": 36.26,
+        "extraction_time_ms": 13.48
+      },
+      {
+        "attack_name": "Format Conversion (BMP)",
+        "extraction_success": true,
+        "crc_verified": true,
+        "signature_verified": true,
+        "bit_error_rate": 0.0,
+        "bit_accuracy": 1.0,
+        "attacked_psnr_db": 100.0,
+        "extraction_time_ms": 13.81
       }
     ]
   },
@@ -109,9 +159,9 @@
     "method_name": "DWT-2D-HAAR-DiffMod (Delta=16.0, LH)",
     "domain": "frequency_dwt",
     "imperceptibility": {
-      "psnr_db": 35.96,
-      "ssim": 0.8278,
-      "embedding_time_ms": 16.25
+      "psnr_db": 35.99,
+      "ssim": 0.8283,
+      "embedding_time_ms": 24.25
     },
     "capacity_profile": {
       "payload_bytes": 137,
@@ -123,91 +173,141 @@
         "attack_name": "No Distortion (Clean)",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
         "attacked_psnr_db": 100.0,
-        "extraction_time_ms": 6.37
+        "extraction_time_ms": 8.11
       },
       {
         "attack_name": "JPEG Quality 95",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
-        "attacked_psnr_db": 36.61,
-        "extraction_time_ms": 6.93
+        "attacked_psnr_db": 36.62,
+        "extraction_time_ms": 8.08
       },
       {
         "attack_name": "JPEG Quality 85",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 34.47,
-        "extraction_time_ms": 6.14
+        "attacked_psnr_db": 34.5,
+        "extraction_time_ms": 8.49
       },
       {
         "attack_name": "JPEG Quality 70",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 33.01,
-        "extraction_time_ms": 7.75
+        "attacked_psnr_db": 33.03,
+        "extraction_time_ms": 8.78
       },
       {
         "attack_name": "JPEG Quality 50",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 32.18,
-        "extraction_time_ms": 6.01
+        "attacked_psnr_db": 32.19,
+        "extraction_time_ms": 8.79
       },
       {
         "attack_name": "Gaussian Noise (std=2)",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
         "attacked_psnr_db": 41.76,
-        "extraction_time_ms": 5.67
+        "extraction_time_ms": 8.1
       },
       {
         "attack_name": "Gaussian Noise (std=5)",
-        "extraction_success": false,
-        "crc_verified": false,
-        "bit_error_rate": 1.0,
-        "bit_accuracy": 0.0,
-        "attacked_psnr_db": 34.08,
-        "extraction_time_ms": 6.66
+        "extraction_success": true,
+        "crc_verified": true,
+        "signature_verified": true,
+        "bit_error_rate": 0.0,
+        "bit_accuracy": 1.0,
+        "attacked_psnr_db": 34.1,
+        "extraction_time_ms": 9.02
       },
       {
         "attack_name": "Gaussian Blur (3x3)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 35.2,
-        "extraction_time_ms": 6.59
+        "attacked_psnr_db": 35.22,
+        "extraction_time_ms": 9.23
       },
       {
         "attack_name": "Resize Down-Up (0.9x)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 37.0,
-        "extraction_time_ms": 6.21
+        "attacked_psnr_db": 37.02,
+        "extraction_time_ms": 8.64
       },
       {
         "attack_name": "Resize Down-Up (0.8x)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 36.22,
-        "extraction_time_ms": 7.55
+        "attacked_psnr_db": 36.24,
+        "extraction_time_ms": 10.61
+      },
+      {
+        "attack_name": "Border Crop (5%)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 19.83,
+        "extraction_time_ms": 9.36
+      },
+      {
+        "attack_name": "Border Crop (10%)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 15.1,
+        "extraction_time_ms": 10.59
+      },
+      {
+        "attack_name": "Format Conversion (WEBP)",
+        "extraction_success": true,
+        "crc_verified": true,
+        "signature_verified": true,
+        "bit_error_rate": 0.0,
+        "bit_accuracy": 1.0,
+        "attacked_psnr_db": 36.49,
+        "extraction_time_ms": 8.09
+      },
+      {
+        "attack_name": "Format Conversion (BMP)",
+        "extraction_success": true,
+        "crc_verified": true,
+        "signature_verified": true,
+        "bit_error_rate": 0.0,
+        "bit_accuracy": 1.0,
+        "attacked_psnr_db": 100.0,
+        "extraction_time_ms": 8.0
       }
     ]
   },
@@ -215,9 +315,9 @@
     "method_name": "LSB-Spatial-PRNG (Seed=42, Channel=2)",
     "domain": "spatial_lsb",
     "imperceptibility": {
-      "psnr_db": 75.13,
+      "psnr_db": 75.18,
       "ssim": 1.0,
-      "embedding_time_ms": 3.44
+      "embedding_time_ms": 4.9
     },
     "capacity_profile": {
       "payload_bytes": 137,
@@ -229,91 +329,141 @@
         "attack_name": "No Distortion (Clean)",
         "extraction_success": true,
         "crc_verified": true,
+        "signature_verified": true,
         "bit_error_rate": 0.0,
         "bit_accuracy": 1.0,
         "attacked_psnr_db": 100.0,
-        "extraction_time_ms": 3.11
+        "extraction_time_ms": 3.71
       },
       {
         "attack_name": "JPEG Quality 95",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 37.39,
-        "extraction_time_ms": 3.66
+        "extraction_time_ms": 4.07
       },
       {
         "attack_name": "JPEG Quality 85",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 36.66,
-        "extraction_time_ms": 3.21
+        "extraction_time_ms": 3.32
       },
       {
         "attack_name": "JPEG Quality 70",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 35.45,
-        "extraction_time_ms": 2.92
+        "extraction_time_ms": 3.45
       },
       {
         "attack_name": "JPEG Quality 50",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 34.36,
-        "extraction_time_ms": 3.7
+        "extraction_time_ms": 4.54
       },
       {
         "attack_name": "Gaussian Noise (std=2)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 41.78,
-        "extraction_time_ms": 5.0
+        "attacked_psnr_db": 41.76,
+        "extraction_time_ms": 3.65
       },
       {
         "attack_name": "Gaussian Noise (std=5)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
-        "attacked_psnr_db": 34.07,
-        "extraction_time_ms": 4.11
+        "attacked_psnr_db": 34.1,
+        "extraction_time_ms": 6.03
       },
       {
         "attack_name": "Gaussian Blur (3x3)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 38.94,
-        "extraction_time_ms": 3.74
+        "extraction_time_ms": 5.06
       },
       {
         "attack_name": "Resize Down-Up (0.9x)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 41.65,
-        "extraction_time_ms": 3.68
+        "extraction_time_ms": 7.16
       },
       {
         "attack_name": "Resize Down-Up (0.8x)",
         "extraction_success": false,
         "crc_verified": false,
+        "signature_verified": false,
         "bit_error_rate": 1.0,
         "bit_accuracy": 0.0,
         "attacked_psnr_db": 40.82,
-        "extraction_time_ms": 3.43
+        "extraction_time_ms": 5.1
+      },
+      {
+        "attack_name": "Border Crop (5%)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 19.96,
+        "extraction_time_ms": 4.4
+      },
+      {
+        "attack_name": "Border Crop (10%)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 15.14,
+        "extraction_time_ms": 4.21
+      },
+      {
+        "attack_name": "Format Conversion (WEBP)",
+        "extraction_success": false,
+        "crc_verified": false,
+        "signature_verified": false,
+        "bit_error_rate": 1.0,
+        "bit_accuracy": 0.0,
+        "attacked_psnr_db": 36.87,
+        "extraction_time_ms": 3.7
+      },
+      {
+        "attack_name": "Format Conversion (BMP)",
+        "extraction_success": true,
+        "crc_verified": true,
+        "signature_verified": true,
+        "bit_error_rate": 0.0,
+        "bit_accuracy": 1.0,
+        "attacked_psnr_db": 100.0,
+        "extraction_time_ms": 4.33
       }
     ]
   }

@@ -63,25 +63,29 @@ def cmd_sign_and_embed(args):
     priv_key = KeyManager.load_private_key(args.private_key, password=args.password)
     pipeline = SelfAuthenticatingPipeline()
 
+    manifest_dest = Path(args.out).with_suffix(".manifest.json")
     watermarked_rgb, payload, stats = pipeline.sign_and_embed(
-        img_rgb, private_key=priv_key, creator_id=args.creator_id
+        img_rgb, private_key=priv_key, creator_id=args.creator_id, save_manifest_path=manifest_dest
     )
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(out_path), cv2.cvtColor(watermarked_rgb, cv2.COLOR_RGB2BGR))
 
-    print("\n" + "=" * 60)
-    print("IMAGE SIGNED & WATERMARKED SUCCESSFULLY")
-    print("=" * 60)
-    print(f"Container Output: {out_path}")
-    print(f"Image ID:         {payload.image_id}")
-    print(f"Creator:          {payload.creator_id}")
-    print(f"Original Hash:    {payload.integrity_hash}")
-    print(f"PSNR Quality:     {stats['psnr_db']} dB (Imperceptible)")
-    print(f"SSIM Quality:     {stats['ssim']}")
-    print(f"Algorithm:        {stats['method']}")
-    print("=" * 60 + "\n")
+    print("\n" + "=" * 65)
+    print("IMAGE SIGNED & WATERMARKED SUCCESSFULLY (DUAL-HASH PROTOCOL)")
+    print("=" * 65)
+    print(f"Container Output:     {out_path}")
+    print(f"Manifest JSON:        {manifest_dest}")
+    print(f"Image ID:             {payload.image_id}")
+    print(f"Creator:              {payload.creator_id}")
+    print(f"Master Hash (Orig):   {stats['original_sha256']}")
+    print(f"Container Hash (Wm):  {stats['container_sha256']}")
+    print(f"Payload Wire Mode:    {stats['payload_mode']} ({payload.version})")
+    print(f"PSNR Quality:         {stats['psnr_db']} dB (Imperceptible)")
+    print(f"SSIM Quality:         {stats['ssim']}")
+    print(f"Closed-Loop Verified: {stats.get('verified_closed_loop', True)}")
+    print("=" * 65 + "\n")
 
 
 def cmd_verify(args):
@@ -95,18 +99,18 @@ def cmd_verify(args):
     verifier = CryptographicVerifier()
     res = verifier.verify(img_rgb, public_key=pub_key, reference_hash=args.reference_hash)
 
-    print("\n" + "=" * 60)
-    print("CRYPTOGRAPHIC VERIFICATION REPORT")
-    print("=" * 60)
-    print(f"Watermark Extraction: {res.watermark_status.value}")
-    print(f"Digital Signature:    {res.signature_status.value}")
-    print(f"Integrity Status:     {res.integrity_status.value}")
-    print(f"Fully Verified:       {res.is_fully_cryptographically_verified}")
-    print(f"Current Image Hash:   {res.current_image_hash}")
+    print("\n" + "=" * 65)
+    print("CRYPTOGRAPHIC VERIFICATION REPORT (4-LEVEL PROTOCOL)")
+    print("=" * 65)
+    print(f"Level 1 (Watermark Extraction): {res.watermark_status.value}")
+    print(f"Level 2 (Manifest Signature):   {res.signature_status.value}")
+    print(f"Level 3 (Image Exact Match):    {res.integrity_status.value}")
+    print(f"Fully Cryptographically Valid:  {res.is_fully_cryptographically_verified}")
+    print(f"Current Image Hash:             {res.current_image_hash}")
     if res.authenticated_integrity_hash:
-        print(f"Committed Hash:       {res.authenticated_integrity_hash}")
-    print(f"Forensic Assessment: {res.limitations}")
-    print("=" * 60 + "\n")
+        print(f"Committed Master Hash:          {res.authenticated_integrity_hash}")
+    print(f"Forensic Assessment:            {res.limitations}")
+    print("=" * 65 + "\n")
 
 
 def cmd_inspect(args):
@@ -153,11 +157,11 @@ def cmd_benchmark_watermark(args):
         integrity_hash=compute_image_sha256(img_rgb),
         creator_id="benchmark_tester",
     )
-    priv_key, _ = KeyManager.generate_keypair()
+    priv_key, pub_key = KeyManager.generate_keypair()
     payload = CryptoSigner.sign_payload(payload, priv_key)
 
     engine = WatermarkBenchmarkEngine(output_dir=Path(args.out_dir))
-    reports = engine.run_comparative_benchmark(img_rgb, payload)
+    reports = engine.run_comparative_benchmark(img_rgb, payload, public_key=pub_key)
 
     print("\n" + "=" * 70)
     print("WATERMARKING QUALITY & ROBUSTNESS BENCHMARK RESULTS")

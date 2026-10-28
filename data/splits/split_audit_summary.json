@@ -1,0 +1,50 @@
+{
+  "leakage_passed": true,
+  "has_group_leakage": false,
+  "group_overlaps": {
+    "train_val": [],
+    "train_test": [],
+    "val_test": []
+  },
+  "has_hash_leakage": false,
+  "hash_overlaps": {
+    "train_val": [],
+    "train_test": [],
+    "val_test": []
+  },
+  "distribution": {
+    "train": {
+      "total_samples": 15,
+      "authentic": 3,
+      "tampered": 12,
+      "manipulation_types": {
+        "splicing": 8,
+        "copy-move": 4,
+        "authentic": 3
+      },
+      "unique_source_groups": 15
+    },
+    "val": {
+      "total_samples": 3,
+      "authentic": 1,
+      "tampered": 2,
+      "manipulation_types": {
+        "authentic": 1,
+        "copy-move": 1,
+        "splicing": 1
+      },
+      "unique_source_groups": 3
+    },
+    "test": {
+      "total_samples": 4,
+      "authentic": 2,
+      "tampered": 2,
+      "manipulation_types": {
+        "authentic": 2,
+        "copy-move": 1,
+        "splicing": 1
+      },
+      "unique_source_groups": 4
+    }
+  }
+}

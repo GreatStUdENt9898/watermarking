@@ -1,0 +1,30 @@
+attack_name,category,extraction_success,bit_error_rate,bit_accuracy,signature_verified,integrity_matched,is_fully_intact,watermark_status,signature_status,integrity_status,psnr_db,ssim,extraction_time_ms,dimension_preserved
+Clean Baseline,benign,True,0.0,1.0,True,True,True,FOUND_VALID,VALID,VERIFIED_MATCH,100.0,1.0,7.31,True
+JPEG Quality 90,benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,36.86,0.9741,12.69,True
+JPEG Quality 70,benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,34.57,0.9148,8.12,True
+JPEG Quality 50,benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,33.66,0.9048,5.51,True
+Gaussian Noise (std=2.0),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,41.77,0.9568,5.55,True
+Gaussian Noise (std=5.0),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,34.1,0.7862,6.91,True
+Gaussian Noise (std=10.0),benign,False,1.0,0.0,False,False,False,FOUND_CORRUPTED,MISSING,UNVERIFIED_NO_PAYLOAD,28.12,0.4908,5.01,True
+Resize (0.75x),benign,False,1.0,0.0,False,False,False,FOUND_CORRUPTED,MISSING,UNVERIFIED_NO_PAYLOAD,37.33,0.9679,7.96,True
+Resize (0.50x),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,35.27,0.9411,5.58,True
+Brightness (+25),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,20.18,0.9629,5.16,True
+Brightness (-25),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,20.17,0.893,5.71,True
+Contrast (1.25x),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,23.28,0.9109,8.94,True
+Contrast (0.75x),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,23.23,0.9633,5.91,True
+Gaussian Blur (3x3),benign,False,1.0,0.0,False,False,False,FOUND_CORRUPTED,MISSING,UNVERIFIED_NO_PAYLOAD,37.78,0.9644,5.77,True
+Gaussian Blur (5x5),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,34.44,0.9347,7.18,True
+Format (WEBP),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,36.24,0.951,6.55,True
+Format (BMP),benign,True,0.0,1.0,True,True,True,FOUND_VALID,VALID,VERIFIED_MATCH,100.0,1.0,8.25,True
+Format (JPEG),benign,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,36.86,0.9741,6.9,True
+Border Crop (5%),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,19.93,0.8601,12.0,True
+Border Crop (10%),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,15.13,0.799,5.11,True
+Rotation (+2 deg),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,26.67,0.8954,9.4,True
+Rotation (+5 deg),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,21.11,0.8628,5.97,True
+Rotation (+15 deg),benign,False,1.0,0.0,False,False,False,NOT_FOUND,MISSING,UNVERIFIED_NO_PAYLOAD,13.75,0.7362,5.6,True
+Splicing (Feathered),malicious,False,1.0,0.0,False,False,False,FOUND_CORRUPTED,MISSING,UNVERIFIED_NO_PAYLOAD,13.9,0.8662,6.11,True
+Splicing (Sharp),malicious,False,1.0,0.0,False,False,False,FOUND_CORRUPTED,MISSING,UNVERIFIED_NO_PAYLOAD,13.69,0.8673,8.3,True
+Copy-Move (Affine),malicious,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,20.04,0.96,8.9,True
+Object Removal (Navier-Stokes),malicious,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,31.9,0.985,10.15,True
+Object Removal (Telea),malicious,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,32.12,0.9852,8.14,True
+Manipulated Region Insertion,malicious,True,0.0,1.0,True,False,False,FOUND_VALID,VALID,HASH_MISMATCH,20.78,0.9125,6.4,True

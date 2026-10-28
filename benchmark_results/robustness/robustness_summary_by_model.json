@@ -1,0 +1,58 @@
+[
+  {
+    "model_name": "RFBNet Forensic",
+    "overall_tamper_dice": 0.1805,
+    "benign_tamper_dice": 0.1786,
+    "malicious_tamper_dice": 0.2927,
+    "authentic_specificity_percent": 99.6,
+    "authentic_false_alarm_rate_percent": 0.398
+  },
+  {
+    "model_name": "MVSS-Net (Exp 7)",
+    "overall_tamper_dice": 0.1078,
+    "benign_tamper_dice": 0.1035,
+    "malicious_tamper_dice": 0.3753,
+    "authentic_specificity_percent": 98.87,
+    "authentic_false_alarm_rate_percent": 1.1275
+  },
+  {
+    "model_name": "U-Net Retrained",
+    "overall_tamper_dice": 0.0858,
+    "benign_tamper_dice": 0.0834,
+    "malicious_tamper_dice": 0.2288,
+    "authentic_specificity_percent": 99.97,
+    "authentic_false_alarm_rate_percent": 0.0304
+  },
+  {
+    "model_name": "DeepLabV3 Retrained",
+    "overall_tamper_dice": 0.1649,
+    "benign_tamper_dice": 0.1673,
+    "malicious_tamper_dice": 0.0135,
+    "authentic_specificity_percent": 100.0,
+    "authentic_false_alarm_rate_percent": 0.0
+  },
+  {
+    "model_name": "DeepLabV3+ Retrained",
+    "overall_tamper_dice": 0.1917,
+    "benign_tamper_dice": 0.1949,
+    "malicious_tamper_dice": 0.0,
+    "authentic_specificity_percent": 97.45,
+    "authentic_false_alarm_rate_percent": 2.5522
+  },
+  {
+    "model_name": "SegFormer ViT",
+    "overall_tamper_dice": 0.12,
+    "benign_tamper_dice": 0.1165,
+    "malicious_tamper_dice": 0.3292,
+    "authentic_specificity_percent": 95.2,
+    "authentic_false_alarm_rate_percent": 4.7967
+  },
+  {
+    "model_name": "ResNet-50 FCN",
+    "overall_tamper_dice": 0.0756,
+    "benign_tamper_dice": 0.0733,
+    "malicious_tamper_dice": 0.2187,
+    "authentic_specificity_percent": 100.0,
+    "authentic_false_alarm_rate_percent": 0.0
+  }
+]

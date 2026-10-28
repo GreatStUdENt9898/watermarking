@@ -246,6 +246,74 @@ class TestSecuritySubsystem(unittest.TestCase):
         self.assertNotEqual(res_tampered.joint_state, PipelineJointState.VERIFIED_AUTHENTIC)
         self.assertFalse(res_tampered.crypto_result.is_fully_cryptographically_verified)
 
+    def test_mode_locator_128x128_capacity_and_extraction(self):
+        """Verifies MODE_LOCATOR (64 bytes = 512 bits) embeds and extracts on 128x128 images."""
+        import cv2
+        img_128 = cv2.resize(self.test_img, (128, 128))
+        orig_hash = compute_image_sha256(img_128)
+
+        payload = AuthenticationPayload(
+            version=3,  # MODE_LOCATOR
+            image_id="12345678-1234-5678-1234-567812345678",
+            integrity_hash=orig_hash,
+            creator_id="VIT_Forensics",
+        )
+        wm = DCTWatermarker(delta=16.0)
+        self.assertEqual(wm.get_capacity_bits((128, 128)), 512)
+
+        watermarked_128, stats = wm.embed(img_128, payload)
+        self.assertGreater(stats["psnr_db"], 38.0)
+        self.assertTrue(stats["verified_closed_loop"])
+
+        extracted_bytes, ext_stats = wm.extract(watermarked_128)
+        self.assertTrue(ext_stats["extraction_success"])
+        self.assertTrue(ext_stats["crc_verified"])
+
+        rec = AuthenticationPayload.from_binary(extracted_bytes)
+        self.assertEqual(rec.version, 3)
+        self.assertEqual(rec.image_id, payload.image_id)
+        self.assertEqual(rec.integrity_hash, payload.integrity_hash)
+
+    def test_manifest_export_and_load(self):
+        """Verifies authenticated manifest serialization, saving, and loading."""
+        payload = AuthenticationPayload(
+            image_id="manifest-uuid-001",
+            integrity_hash="11223344556677889900aabbccddeeff11223344556677889900aabbccddeeff",
+            container_hash="aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899",
+            creator_id="Dr_Forensics",
+            image_width=256,
+            image_height=256,
+        )
+        signed = CryptoSigner.sign_payload(payload, self.priv_key)
+        manifest_path = Path(self.temp_dir) / "manifest.json"
+        saved_path = signed.save_manifest(manifest_path)
+        self.assertTrue(saved_path.exists())
+
+        loaded = AuthenticationPayload.load_manifest(saved_path)
+        self.assertEqual(loaded.image_id, signed.image_id)
+        self.assertEqual(loaded.integrity_hash, signed.integrity_hash)
+        self.assertEqual(loaded.container_hash, signed.container_hash)
+        self.assertEqual(loaded.signature, signed.signature)
+        self.assertEqual(loaded.image_width, 256)
+        self.assertEqual(loaded.image_height, 256)
+
+    def test_exact_integrity_distinction_master_vs_container(self):
+        """Verifies distinction between master hash and watermarked container hash."""
+        pipeline = SelfAuthenticatingPipeline()
+        watermarked, payload, stats = pipeline.sign_and_embed(self.test_img, self.priv_key)
+
+        container_hash = stats["container_sha256"]
+        orig_hash = stats["original_sha256"]
+
+        # Watermark embedding alters pixels: container hash != master hash
+        self.assertNotEqual(container_hash, orig_hash)
+
+        # Verifier with container hash passes exact integrity check
+        verifier = CryptographicVerifier(watermarker=pipeline.watermarker, public_key=self.pub_key)
+        res_container = verifier.verify(watermarked, reference_hash=container_hash)
+        self.assertTrue(res_container.is_fully_cryptographically_verified)
+        self.assertEqual(res_container.integrity_status, IntegrityStatus.VERIFIED_MATCH)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -38,7 +38,7 @@ class TestBenchmarkModels(unittest.TestCase):
         models = ModelRegistry.list_models()
         model_keys = [m["model_key"] for m in models]
 
-        for expected in ["unet", "deeplab", "resnet_fcn", "mvss_net", "transformer"]:
+        for expected in ["unet", "deeplab", "deeplabv3plus", "resnet_fcn", "mvss_net", "transformer", "rfb_net"]:
             self.assertIn(expected, model_keys)
 
         for key in model_keys:

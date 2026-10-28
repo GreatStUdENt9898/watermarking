@@ -84,14 +84,15 @@ class CryptographicVerifier:
         image: np.ndarray,
         public_key: Optional[ed25519.Ed25519PublicKey] = None,
         reference_hash: Optional[str] = None,
+        manifest: Optional[Union[Dict[str, Any], Path, str]] = None,
     ) -> CryptographicVerificationResult:
-        """Executes the full forensic verification sequence on an input image.
+        """Executes the full forensic verification sequence on an input image following strict forensic protocols.
 
         Workflow:
-        1. Extract the embedded authentication payload via watermarking engine.
-        2. Verify payload cryptographic digital signature using public key.
-        3. Compare current image hash against the authenticated integrity hash commitment.
-        4. Report results and explicit limitations.
+        1. Extract the embedded authentication payload via watermarking engine (Level 1: Robust Channel).
+        2. Verify payload cryptographic digital signature using public key (Level 2: Provenance Manifest).
+        3. Compare current image hash against the authenticated integrity hash commitment (Level 3: Exact Integrity).
+        4. Report results, 4-level diagnostics, and explicit forensic limitations.
         """
         current_hash = compute_image_sha256(image)
         pub_key = public_key or self.public_key
@@ -111,6 +112,24 @@ class CryptographicVerifier:
             wm_status = WatermarkStatus.FOUND_CORRUPTED
         else:
             wm_status = WatermarkStatus.NOT_FOUND
+
+        # If external manifest is provided and payload is MODE_LOCATOR, link manifest data
+        if payload is not None and payload.version == 3 and manifest is not None:
+            try:
+                if isinstance(manifest, (str, Path)):
+                    manifest_payload = AuthenticationPayload.load_manifest(manifest)
+                elif isinstance(manifest, dict):
+                    manifest_payload = AuthenticationPayload.from_dict(manifest)
+                else:
+                    manifest_payload = None
+
+                if manifest_payload:
+                    payload.signature = manifest_payload.signature
+                    payload.container_hash = manifest_payload.container_hash
+                    payload.creator_id = manifest_payload.creator_id
+                    payload.public_key_id = manifest_payload.public_key_id
+            except Exception as e:
+                logger.warning(f"Failed to link external manifest: {e}")
 
         # Step 2: Digital Signature Verification
         if payload is None:
@@ -133,16 +152,31 @@ class CryptographicVerifier:
                     "Cannot validate author provenance."
                 )
             else:
-                is_sig_valid = CryptoSigner.verify_payload_signature(payload, pub_key)
-                if is_sig_valid:
-                    sig_status = SignatureStatus.VALID
-                else:
-                    sig_status = SignatureStatus.INVALID
+                is_sig_valid = False
+                if payload.signature:
+                    is_sig_valid = CryptoSigner.verify_payload_signature(payload, pub_key)
+                elif payload.version == 3:
+                    # In locator mode without external manifest, signature is deferred to manifest
+                    sig_status = SignatureStatus.MISSING
+                    limitations = "Authenticated locator found; external signed manifest required to verify Ed25519 signature."
+
+                if payload.signature:
+                    sig_status = SignatureStatus.VALID if is_sig_valid else SignatureStatus.INVALID
 
                 # Step 3: Cryptographic Integrity Validation
-                # Target hash to match: if reference_hash given, compare; otherwise compare current_hash
-                target_hash = reference_hash.lower() if reference_hash else current_hash.lower()
-                if commit_hash.lower() == target_hash:
+                # If reference_hash is given, verify that committed payload integrity hash matches reference,
+                # or that current image pixels match reference hash (e.g. verifying against container reference).
+                if reference_hash:
+                    is_match = bool(
+                        (commit_hash and commit_hash.lower() == reference_hash.lower())
+                        or (current_hash.lower() == reference_hash.lower())
+                    )
+                elif payload.container_hash and current_hash.lower() == payload.container_hash.lower():
+                    is_match = True
+                else:
+                    is_match = bool(commit_hash and current_hash.lower() == commit_hash.lower())
+
+                if is_match:
                     integ_status = IntegrityStatus.VERIFIED_MATCH
                 else:
                     integ_status = IntegrityStatus.HASH_MISMATCH
@@ -154,18 +188,30 @@ class CryptographicVerifier:
                 if is_verified:
                     limitations = (
                         "Image is cryptographically authentic: signature matches authorized creator "
-                        "and content hash matches committed reference."
+                        "and pixel content hash matches committed reference."
                     )
                 elif sig_status == SignatureStatus.VALID and integ_status == IntegrityStatus.HASH_MISMATCH:
                     limitations = (
-                        "Digital signature is authentic, but content hash differs from committed original. "
-                        "The image container was modified after initial authentication."
+                        "Creator provenance cryptographically authenticated. Pixel content differs from original "
+                        "committed master hash (consistent with watermarked container distribution, compression, or local modification). "
+                        "AI localization recommended."
                     )
                 else:
                     limitations = (
                         "Cryptographic verification rejected: digital signature is invalid or payload "
                         "has been altered."
                     )
+
+        diagnostics = {
+            "watermarker_method": self.watermarker.method_name,
+            "extraction_stats": wm_stats,
+            "level_1_watermark_extracted": (wm_status == WatermarkStatus.FOUND_VALID),
+            "level_2_manifest_signature_valid": (sig_status == SignatureStatus.VALID),
+            "level_3_exact_integrity_match": (integ_status == IntegrityStatus.VERIFIED_MATCH),
+            "is_master_hash_match": (current_hash.lower() == commit_hash.lower()) if commit_hash else False,
+            "is_container_hash_match": bool(payload and payload.container_hash and current_hash.lower() == payload.container_hash.lower()),
+            "payload_mode": "MODE_LOCATOR" if (payload and payload.version == 3) else ("MODE_COMPACT" if (payload and payload.version == 2) else "UNKNOWN"),
+        }
 
         return CryptographicVerificationResult(
             watermark_status=wm_status,
@@ -175,9 +221,6 @@ class CryptographicVerifier:
             authenticated_integrity_hash=commit_hash,
             payload=payload,
             is_fully_cryptographically_verified=is_verified,
-            diagnostics={
-                "watermarker_method": self.watermarker.method_name,
-                "extraction_stats": wm_stats,
-            },
+            diagnostics=diagnostics,
             limitations=limitations,
         )

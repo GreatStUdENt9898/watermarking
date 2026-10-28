@@ -10,6 +10,7 @@ from src.models.deeplab import DeepLabV3Forensic
 from src.models.deeplab_plus import DeepLabV3PlusForensic
 from src.models.mvss_net import MVSSNetReimplementation
 from src.models.resnet_fcn import ResNetFCNForensic
+from src.models.rfb import BasicRFB, RFBNetForensic
 from src.models.transformer_seg import TransForensicsNet
 from src.models.unet import UNet
 from src.utils.logger import get_logger
@@ -168,4 +169,22 @@ ModelRegistry.register(
     is_official=False,
     provenance_notes="Self-contained PyTorch implementation of the hierarchical Vision Transformer (SegFormer paradigm, Xie et al., NeurIPS 2021).",
     default_kwargs={"embed_dims": (32, 64, 128), "dropout": 0.1},
+)
+
+ModelRegistry.register(
+    name="rfb_net",
+    model_cls=RFBNetForensic,
+    family="rfb_net",
+    is_official=False,
+    provenance_notes="Receptive Field Block Network (Liu et al., ECCV 2018) with multi-branch atrous convolutions (rates 1, 3, 5) and Bayar noise constraint.",
+    default_kwargs={"base_channels": 32},
+)
+
+ModelRegistry.register(
+    name="rfbnet",
+    model_cls=RFBNetForensic,
+    family="rfb_net",
+    is_official=False,
+    provenance_notes="Alias for Receptive Field Block Network (RFBNet).",
+    default_kwargs={"base_channels": 32},
 )

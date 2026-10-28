@@ -132,28 +132,48 @@ class SelfAuthenticatingPipeline:
         private_key: Any,
         creator_id: str = "creator",
         image_id: Optional[str] = None,
+        save_manifest_path: Optional[Union[str, Path]] = None,
     ) -> Tuple[np.ndarray, AuthenticationPayload, Dict[str, Any]]:
         """Signs an original image and embeds the invisible authentication watermark.
 
         Workflow:
-        1. Computes deterministic SHA-256 hash of original unwatermarked image.
-        2. Constructs AuthenticationPayload.
-        3. Digitally signs payload using Ed25519 private key.
-        4. Invisibility embeds the signed payload into the image container.
+        1. Computes deterministic SHA-256 hash of original unwatermarked master image (H_orig).
+        2. Detects capacity from image dimensions (adapts to MODE_LOCATOR for 128x128).
+        3. Constructs and digitally signs AuthenticationPayload using Ed25519 private key.
+        4. Invisibility embeds the signed payload into the container with closed-loop verification.
+        5. Computes container distribution hash (H_container) and records in manifest.
         """
+        h, w = image_rgb.shape[:2]
+        capacity = self.watermarker.get_capacity_bits((h, w))
+        payload_mode = 3 if capacity < 1096 else 2
+
         orig_hash = compute_image_sha256(image_rgb)
         payload = AuthenticationPayload(
             image_id=image_id or "",
             integrity_hash=orig_hash,
             creator_id=creator_id,
+            version=payload_mode,
+            image_width=w,
+            image_height=h,
         )
 
         signed_payload = CryptoSigner.sign_payload(payload, private_key)
         watermarked_img, embed_stats = self.watermarker.embed(image_rgb, signed_payload)
 
+        # Compute container hash after watermarking
+        container_hash = compute_image_sha256(watermarked_img)
+        signed_payload.container_hash = container_hash
+        embed_stats["original_sha256"] = orig_hash
+        embed_stats["container_sha256"] = container_hash
+        embed_stats["payload_mode"] = "MODE_LOCATOR" if payload_mode == 3 else "MODE_COMPACT"
+
+        if save_manifest_path:
+            signed_payload.save_manifest(save_manifest_path)
+
         logger.info(
-            f"Successfully authenticated image (ID: {signed_payload.image_id}): "
-            f"PSNR={embed_stats['psnr_db']} dB, SSIM={embed_stats['ssim']:.4f}."
+            f"Successfully authenticated image (ID: {signed_payload.image_id}, mode={signed_payload.version}): "
+            f"PSNR={embed_stats['psnr_db']} dB, SSIM={embed_stats['ssim']:.4f}, "
+            f"OrigHash={orig_hash[:12]}..., ContainerHash={container_hash[:12]}..."
         )
 
         return watermarked_img, signed_payload, embed_stats
@@ -163,6 +183,7 @@ class SelfAuthenticatingPipeline:
         image_rgb: np.ndarray,
         public_key: Optional[Any] = None,
         reference_hash: Optional[str] = None,
+        manifest: Optional[Union[Dict[str, Any], Path, str]] = None,
         min_tamper_pixel_threshold: int = 15,
     ) -> ForensicInspectionResult:
         """Executes full integrated forensic analysis: cryptographic verification + AI localization."""
@@ -174,6 +195,7 @@ class SelfAuthenticatingPipeline:
             image=image_rgb,
             public_key=public_key,
             reference_hash=reference_hash,
+            manifest=manifest,
         )
 
         # STEP B: AI Tamper Localization

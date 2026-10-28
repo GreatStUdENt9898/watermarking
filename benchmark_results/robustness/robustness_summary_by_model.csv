@@ -1,0 +1,8 @@
+model_name,overall_tamper_dice,benign_tamper_dice,malicious_tamper_dice,authentic_specificity_percent,authentic_false_alarm_rate_percent
+RFBNet Forensic,0.1805,0.1786,0.2927,99.6,0.398
+MVSS-Net (Exp 7),0.1078,0.1035,0.3753,98.87,1.1275
+U-Net Retrained,0.0858,0.0834,0.2288,99.97,0.0304
+DeepLabV3 Retrained,0.1649,0.1673,0.0135,100.0,0.0
+DeepLabV3+ Retrained,0.1917,0.1949,0.0,97.45,2.5522
+SegFormer ViT,0.12,0.1165,0.3292,95.2,4.7967
+ResNet-50 FCN,0.0756,0.0733,0.2187,100.0,0.0

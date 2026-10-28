@@ -60,6 +60,34 @@ def apply_resizing(image_rgb: np.ndarray, scale: float) -> np.ndarray:
     return restored
 
 
+def apply_cropping(image_rgb: np.ndarray, crop_ratio: float = 0.05) -> np.ndarray:
+    """Simulates border cropping and restores original dimensions via linear interpolation."""
+    h, w = image_rgb.shape[:2]
+    ch = int(h * crop_ratio)
+    cw = int(w * crop_ratio)
+    cropped = image_rgb[ch : h - ch, cw : w - cw]
+    restored = cv2.resize(cropped, (w, h), interpolation=cv2.INTER_LINEAR)
+    return restored
+
+
+def apply_format_conversion(image_rgb: np.ndarray, target_format: str = "WEBP", **kwargs) -> np.ndarray:
+    """Encodes to in-memory image container format (WEBP, BMP, PNG) and re-decodes."""
+    pil_img = Image.fromarray(image_rgb)
+    buf = BytesIO()
+    fmt = target_format.upper()
+    if fmt == "WEBP":
+        pil_img.save(buf, format="WEBP", quality=kwargs.get("quality", 90))
+    elif fmt == "BMP":
+        pil_img.save(buf, format="BMP")
+    elif fmt == "PNG":
+        pil_img.save(buf, format="PNG")
+    elif fmt == "JPEG":
+        pil_img.save(buf, format="JPEG", quality=kwargs.get("quality", 90))
+    buf.seek(0)
+    converted = Image.open(buf).convert("RGB")
+    return np.array(converted)
+
+
 def compute_bit_error_rate(orig_bytes: bytes, recovered_bytes: Optional[bytes]) -> Tuple[float, float]:
     """Computes Bit Error Rate (BER) and Bit Accuracy between original and recovered byte streams."""
     orig_bits = bytes_to_bits(orig_bytes)
@@ -93,15 +121,16 @@ class WatermarkBenchmarkEngine:
         watermarker: BaseWatermarker,
         host_image: np.ndarray,
         payload: Union[bytes, AuthenticationPayload],
+        public_key: Optional[Any] = None,
     ) -> Dict[str, Any]:
-        """Evaluates a single watermarker across quality metrics and attack vectors."""
+        """Evaluates a single watermarker across quality metrics and comprehensive attack vectors."""
         # 1. Measure Embedding
         watermarked_img, embed_stats = watermarker.embed(host_image, payload)
         raw_payload_bytes = (
             payload.to_binary() if isinstance(payload, AuthenticationPayload) else payload
         )
 
-        # 2. Define Attack Suite
+        # 2. Define Comprehensive Attack Suite
         attacks: Dict[str, np.ndarray] = {
             "No Distortion (Clean)": watermarked_img.copy(),
             "JPEG Quality 95": apply_jpeg_compression(watermarked_img, quality=95),
@@ -113,6 +142,10 @@ class WatermarkBenchmarkEngine:
             "Gaussian Blur (3x3)": apply_gaussian_blur(watermarked_img, ksize=3, sigma=0.8),
             "Resize Down-Up (0.9x)": apply_resizing(watermarked_img, scale=0.9),
             "Resize Down-Up (0.8x)": apply_resizing(watermarked_img, scale=0.8),
+            "Border Crop (5%)": apply_cropping(watermarked_img, crop_ratio=0.05),
+            "Border Crop (10%)": apply_cropping(watermarked_img, crop_ratio=0.10),
+            "Format Conversion (WEBP)": apply_format_conversion(watermarked_img, target_format="WEBP"),
+            "Format Conversion (BMP)": apply_format_conversion(watermarked_img, target_format="BMP"),
         }
 
         attack_results = []
@@ -124,10 +157,20 @@ class WatermarkBenchmarkEngine:
             ber, bit_acc = compute_bit_error_rate(raw_payload_bytes, rec_bytes)
             psnr_attack = compute_psnr(watermarked_img, attacked_img)
 
+            parsed_pl = ext_stats.get("payload_object")
+            sig_verified = False
+            if public_key and parsed_pl and getattr(parsed_pl, "signature", None):
+                try:
+                    from src.security.crypto import CryptoSigner
+                    sig_verified = CryptoSigner.verify_payload_signature(parsed_pl, public_key)
+                except Exception:
+                    sig_verified = False
+
             attack_results.append({
                 "attack_name": attack_name,
                 "extraction_success": ext_stats.get("extraction_success", False),
                 "crc_verified": ext_stats.get("crc_verified", False),
+                "signature_verified": sig_verified,
                 "bit_error_rate": ber,
                 "bit_accuracy": bit_acc,
                 "attacked_psnr_db": round(psnr_attack, 2),
@@ -153,7 +196,10 @@ class WatermarkBenchmarkEngine:
         return overall_profile
 
     def run_comparative_benchmark(
-        self, host_image: np.ndarray, payload: AuthenticationPayload
+        self,
+        host_image: np.ndarray,
+        payload: AuthenticationPayload,
+        public_key: Optional[Any] = None,
     ) -> List[Dict[str, Any]]:
         """Compares DCT, DWT, and LSB watermarkers on the identical host image and payload."""
         watermarkers = [
@@ -165,7 +211,7 @@ class WatermarkBenchmarkEngine:
         benchmark_reports = []
         for wm in watermarkers:
             logger.info(f"Benchmarking watermarking engine: {wm.method_name}...")
-            profile = self.evaluate_watermarker(wm, host_image, payload)
+            profile = self.evaluate_watermarker(wm, host_image, payload, public_key=public_key)
             benchmark_reports.append(profile)
 
         # Save JSON report

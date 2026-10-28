@@ -34,6 +34,7 @@ SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff
 # Optimal decision thresholds calibrated strictly on validation data
 CALIBRATED_THRESHOLDS: Dict[str, float] = {
     "mvss_net": 0.9998,
+    "rfb_net": 0.45,
     "deeplab": 0.95,
     "deeplabv3plus": 0.99,
     "resnet_fcn": 0.50,
@@ -47,6 +48,9 @@ CHECKPOINT_FALLBACKS: Dict[str, List[Path]] = {
         Path("experiments/checkpoints/exp7_optimized_tversky_rot90_tau9998/best.pt"),
         Path("benchmark_results/checkpoints/mvss_net/best.pt"),
         Path("experiments/checkpoints/exp0_baseline/best.pt"),
+    ],
+    "rfb_net": [
+        Path("experiments/checkpoints_retrained/rfb_net_retrained/best.pt"),
     ],
     "deeplab": [
         Path("experiments/checkpoints_retrained/deeplab_retrained/best.pt"),
@@ -294,7 +298,7 @@ def run_folder_inference(
         }
 
     # Resolve models to run
-    available_models = ["mvss_net", "deeplab", "deeplabv3plus", "resnet_fcn", "transformer", "unet"]
+    available_models = ["rfb_net", "mvss_net", "deeplab", "deeplabv3plus", "resnet_fcn", "transformer", "unet"]
     if model_keys is None or "all" in [m.lower() for m in model_keys]:
         target_models = available_models
     else:

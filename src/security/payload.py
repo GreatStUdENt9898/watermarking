@@ -17,6 +17,7 @@ import zlib
 MAGIC_HEADER = b"SAIF"  # Self-Authenticating Image Forensics
 MODE_JSON = 1
 MODE_COMPACT = 2
+MODE_LOCATOR = 3  # Compact 64-byte payload (512 bits) for 128x128 images with external manifest
 
 
 @dataclass
@@ -24,13 +25,17 @@ class AuthenticationPayload:
     """Versioned authentication metadata payload for digital image provenance and integrity."""
 
     image_id: str = ""                 # Unique UUID or content-derived identifier
-    integrity_hash: str = ""           # SHA-256 hex digest of authenticated image
+    integrity_hash: str = ""           # SHA-256 hex digest of authenticated master image (H_orig)
+    container_hash: str = ""           # SHA-256 hex digest of watermarked distribution container (H_container)
+    manifest_hash: str = ""            # SHA-256 hex digest of authenticated manifest (for MODE_LOCATOR)
     creator_id: str = "anonymous"       # Creator, camera, or organization identifier
     timestamp: str = ""                # ISO 8601 UTC creation timestamp
     sig_alg: str = "ed25519"           # Signature algorithm (default: Ed25519)
     public_key_id: str = ""            # Key fingerprint (first 16 hex chars of SHA-256 of public key)
     signature: Optional[str] = None    # Hex-encoded digital signature
     version: int = MODE_COMPACT        # Default to high-efficiency compact wire mode
+    image_width: int = 0               # Image width in pixels
+    image_height: int = 0              # Image height in pixels
 
     def __post_init__(self):
         if not self.timestamp:
@@ -40,7 +45,7 @@ class AuthenticationPayload:
 
     def canonical_dict(self) -> Dict[str, Any]:
         """Returns ordered dictionary of signed fields (strictly excluding signature)."""
-        return {
+        d = {
             "version": self.version,
             "image_id": self.image_id,
             "creator_id": self.creator_id,
@@ -49,6 +54,11 @@ class AuthenticationPayload:
             "sig_alg": self.sig_alg.lower(),
             "public_key_id": self.public_key_id.lower(),
         }
+        if self.container_hash:
+            d["container_hash"] = self.container_hash.lower()
+        if self.image_width > 0 and self.image_height > 0:
+            d["image_dimensions"] = f"{self.image_width}x{self.image_height}"
+        return d
 
     def get_creator_hash(self) -> int:
         """Extracts deterministic uint32 hash for creator_id."""
@@ -93,6 +103,32 @@ class AuthenticationPayload:
                 epoch_ts,
                 creator_h,
                 pub_bytes,
+            )
+        elif self.version == MODE_LOCATOR:
+            try:
+                raw_uuid = uuid.UUID(self.image_id).bytes
+            except Exception:
+                raw_uuid = hashlib.md5(self.image_id.encode("utf-8")).digest()
+
+            hash_hex = self.manifest_hash if self.manifest_hash else self.integrity_hash
+            raw_hash = bytes.fromhex(hash_hex.lower()[:64].ljust(64, "0"))
+            try:
+                dt = datetime.fromisoformat(self.timestamp.replace("Z", "+00:00"))
+                epoch_ts = int(dt.timestamp())
+            except Exception:
+                epoch_ts = int(datetime.now(timezone.utc).timestamp())
+
+            creator_h = self.get_creator_hash() & 0xFFFF
+            flags = 0
+
+            return struct.pack(
+                ">B16s32sIHb",
+                MODE_LOCATOR,
+                raw_uuid,
+                raw_hash,
+                epoch_ts,
+                creator_h,
+                flags,
             )
         else:
             cdict = self.canonical_dict()
@@ -144,7 +180,37 @@ class AuthenticationPayload:
         """
         use_compact = compact if compact is not None else (self.version == MODE_COMPACT)
 
-        if use_compact:
+        if self.version == MODE_LOCATOR:
+            # 64-byte authenticated provenance locator (512 bits)
+            try:
+                raw_uuid = uuid.UUID(self.image_id).bytes
+            except Exception:
+                raw_uuid = hashlib.md5(self.image_id.encode("utf-8")).digest()
+
+            hash_hex = self.manifest_hash if self.manifest_hash else self.integrity_hash
+            raw_hash = bytes.fromhex(hash_hex.lower()[:64].ljust(64, "0"))
+            try:
+                dt = datetime.fromisoformat(self.timestamp.replace("Z", "+00:00"))
+                epoch_ts = int(dt.timestamp())
+            except Exception:
+                epoch_ts = int(datetime.now(timezone.utc).timestamp())
+
+            creator_h = self.get_creator_hash() & 0xFFFF
+            flags = 0
+
+            body = struct.pack(
+                ">4sB16s32sIHb",
+                MAGIC_HEADER,
+                MODE_LOCATOR,
+                raw_uuid,
+                raw_hash,
+                epoch_ts,
+                creator_h,
+                flags,
+            )
+            crc = zlib.crc32(body) & 0xFFFFFFFF
+            return body + struct.pack(">I", crc)  # Exactly 64 bytes (512 bits)
+        elif use_compact:
             # 1. Parse Image UUID to 16 bytes
             try:
                 raw_uuid = uuid.UUID(self.image_id).bytes
@@ -210,7 +276,37 @@ class AuthenticationPayload:
         if magic != MAGIC_HEADER:
             raise ValueError(f"Invalid magic header: {magic} (expected {MAGIC_HEADER})")
 
-        if version == MODE_COMPACT:
+        if version == MODE_LOCATOR:
+            if len(data) < 64:
+                raise ValueError(f"Locator packet truncated: requires 64 bytes, got {len(data)}.")
+
+            packet_bytes = data[:64]
+            expected_crc = struct.unpack(">I", packet_bytes[-4:])[0]
+            actual_crc = zlib.crc32(packet_bytes[:-4]) & 0xFFFFFFFF
+            if expected_crc != actual_crc:
+                raise ValueError(
+                    f"Payload CRC32 checksum mismatch: expected {expected_crc:08X}, got {actual_crc:08X}."
+                )
+
+            _, _, raw_uuid, raw_hash, epoch_ts, creator_h, flags = struct.unpack(
+                ">4sB16s32sIHb", packet_bytes[:-4]
+            )
+
+            img_id = str(uuid.UUID(bytes=raw_uuid))
+            integ_hash = raw_hash.hex().lower()
+            ts = datetime.fromtimestamp(epoch_ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+            return cls(
+                version=MODE_LOCATOR,
+                image_id=img_id,
+                integrity_hash=integ_hash,
+                manifest_hash=integ_hash,
+                creator_id=f"creator_{creator_h:04x}",
+                timestamp=ts,
+                sig_alg="ed25519",
+            )
+
+        elif version == MODE_COMPACT:
             # Compact packet: exactly 137 bytes
             if len(data) < 137:
                 raise ValueError(f"Compact packet truncated: requires 137 bytes, got {len(data)}.")
@@ -278,3 +374,55 @@ class AuthenticationPayload:
         """Returns binary packet and total bit count."""
         pkt = self.to_binary()
         return pkt, len(pkt) * 8
+
+    def export_manifest(self) -> Dict[str, Any]:
+        """Exports the full authenticated manifest including all hashes, metadata, and signature."""
+        return {
+            "format_version": "1.0",
+            "image_id": self.image_id,
+            "creator_id": self.creator_id,
+            "timestamp": self.timestamp,
+            "image_dimensions": f"{self.image_width}x{self.image_height}" if self.image_width else None,
+            "original_sha256": self.integrity_hash,
+            "container_sha256": self.container_hash or None,
+            "manifest_sha256": self.manifest_hash or hashlib.sha256(self.canonical_bytes()).hexdigest().lower(),
+            "signature_algorithm": self.sig_alg,
+            "public_key_fingerprint": self.public_key_id,
+            "signature": self.signature or "",
+        }
+
+    def save_manifest(self, path: Any) -> Any:
+        """Serializes and saves authenticated manifest JSON to disk."""
+        from pathlib import Path
+        p = Path(path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(self.export_manifest(), f, indent=2)
+        return p
+
+    @classmethod
+    def load_manifest(cls, path: Any) -> "AuthenticationPayload":
+        """Loads and parses an authenticated manifest JSON file."""
+        from pathlib import Path
+        with open(Path(path), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        dim = data.get("image_dimensions")
+        w, h = (0, 0)
+        if dim and "x" in dim:
+            parts = dim.split("x")
+            w, h = int(parts[0]), int(parts[1])
+        return cls(
+            version=MODE_COMPACT,
+            image_id=data.get("image_id", ""),
+            integrity_hash=data.get("original_sha256", ""),
+            container_hash=data.get("container_sha256") or "",
+            manifest_hash=data.get("manifest_sha256") or "",
+            creator_id=data.get("creator_id", "anonymous"),
+            timestamp=data.get("timestamp", ""),
+            sig_alg=data.get("signature_algorithm", "ed25519"),
+            public_key_id=data.get("public_key_fingerprint", ""),
+            signature=data.get("signature") or None,
+            image_width=w,
+            image_height=h,
+        )
+

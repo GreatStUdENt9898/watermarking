@@ -37,6 +37,7 @@ class ModelService:
         canonical_map = {
             "baseline": "unet",
             "deeplab_plus": "deeplabv3plus",
+            "rfbnet": "rfb_net",
         }
 
         # Load metadata from benchmark leaderboard
@@ -52,6 +53,7 @@ class ModelService:
         # Fallback parameter counts if leaderboard JSON is missing
         fallback_params = {
             "mvss_net": (722785, 2.76, "MVSS-Net Dual-Branch"),
+            "rfb_net": (957889, 3.65, "RFBNet Forensic (Receptive Field Block)"),
             "unet": (7763041, 29.61, "UNet Baseline"),
             "deeplab": (39633729, 151.19, "DeepLabV3 ResNet50"),
             "deeplabv3plus": (40347041, 153.91, "DeepLabV3+ ResNet50"),
@@ -80,6 +82,7 @@ class ModelService:
 
             calibrated_thresholds = {
                 "mvss_net": 0.9998,
+                "rfb_net": 0.45,
                 "deeplab": 0.95,
                 "deeplabv3plus": 0.99,
                 "unet": 0.99,

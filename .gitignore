@@ -19,9 +19,18 @@ data/raw/
 checkpoints/
 benchmark_results/checkpoints/
 experiments/checkpoints/
+experiments/checkpoints_retrained/
+experiments/checkpoints_statistical/
 *.pth
 *.pt
 *.joblib
+
+# Generated test run outputs
+inference_output/
+
+# External unrelated drafts
+NCC2027_LaTeX/
+VertiCare_AI_IEEE_Paper*
 
 # Processed artifacts (can be regenerated)
 data/visualizations/

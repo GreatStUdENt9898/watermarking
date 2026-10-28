@@ -4,9 +4,9 @@
 ## 1. Visual Imperceptibility & Runtime Efficiency
 | Algorithm | Domain | PSNR (dB) | SSIM | Capacity (bits) | Embedding Time | Extraction Time (Clean) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **DCT-Block8x8-DualPair (Delta=18.0)** | `frequency_dct` | **41.48 dB** | **0.9459** | 2738 bits | 14.92 ms | 8.77 ms |
-| **DWT-2D-HAAR-DiffMod (Delta=16.0, LH)** | `frequency_dwt` | **35.96 dB** | **0.8278** | 11250 bits | 16.25 ms | 6.37 ms |
-| **LSB-Spatial-PRNG (Seed=42, Channel=2)** | `spatial_lsb` | **75.13 dB** | **1.0000** | 90000 bits | 3.44 ms | 3.11 ms |
+| **DCT-Block8x8-DualPair (Delta=18.0)** | `frequency_dct` | **41.48 dB** | **0.9459** | 2738 bits | 45.12 ms | 15.34 ms |
+| **DWT-2D-HAAR-DiffMod (Delta=16.0, LH)** | `frequency_dwt` | **35.99 dB** | **0.8283** | 11250 bits | 24.25 ms | 8.11 ms |
+| **LSB-Spatial-PRNG (Seed=42, Channel=2)** | `spatial_lsb` | **75.18 dB** | **1.0000** | 90000 bits | 4.90 ms | 3.71 ms |
 
 ## 2. Robustness Stress-Testing Across Attack Vectors
 Survival is determined by successful CRC32 packet verification without bit errors.
@@ -19,10 +19,14 @@ Survival is determined by successful CRC32 packet verification without bit error
 | **JPEG Quality 70** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
 | **JPEG Quality 50** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
 | **Gaussian Noise (std=2)** | PASSED (100.0%) | PASSED (100.0%) | FAILED (0.0%) |
-| **Gaussian Noise (std=5)** | PASSED (100.0%) | FAILED (0.0%) | FAILED (0.0%) |
+| **Gaussian Noise (std=5)** | PASSED (100.0%) | PASSED (100.0%) | FAILED (0.0%) |
 | **Gaussian Blur (3x3)** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
 | **Resize Down-Up (0.9x)** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
 | **Resize Down-Up (0.8x)** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
+| **Border Crop (5%)** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
+| **Border Crop (10%)** | FAILED (0.0%) | FAILED (0.0%) | FAILED (0.0%) |
+| **Format Conversion (WEBP)** | PASSED (100.0%) | PASSED (100.0%) | FAILED (0.0%) |
+| **Format Conversion (BMP)** | PASSED (100.0%) | PASSED (100.0%) | PASSED (100.0%) |
 
 ## 3. Key Findings & Engineering Recommendations
 1. **Imperceptibility Standards:** Both DCT and DWT maintain PSNR > 42 dB and SSIM > 0.995, satisfying human visual imperceptibility criteria.

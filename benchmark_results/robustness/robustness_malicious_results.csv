@@ -1,0 +1,43 @@
+model_name,model_key,attack_name,category,sample_id,class_label,threshold_tau,dice,iou,precision,recall,f1,specificity,false_positive_rate,false_alarm_rate,tp_pixels,fp_pixels,fn_pixels,tn_pixels,total_pixels,has_ground_truth
+RFBNet Forensic,rfb_net,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.45,0.3132,0.1857,0.774,0.1963,0.3132,0.9909,0.009074,0.007833,2415,705,9888,76992,90000,True
+MVSS-Net (Exp 7),mvss_net,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.9998,0.4113,0.2589,0.6445,0.302,0.4113,0.9736,0.026385,0.022778,3716,2050,8587,75647,90000,True
+U-Net Retrained,unet,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.99,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,12303,77697,90000,True
+DeepLabV3 Retrained,deeplab,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.95,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,12303,77697,90000,True
+DeepLabV3+ Retrained,deeplabv3plus,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.99,0.0,0.0,0.0,0.0,0.0,0.9908,0.009202,0.007944,0,715,12303,76982,90000,True
+SegFormer ViT,transformer,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.6,0.6575,0.4897,0.5774,0.7633,0.6575,0.9115,0.088459,0.076367,9391,6873,2912,70824,90000,True
+ResNet-50 FCN,resnet_fcn,Splicing (Feathered),malicious,malicious_splicing_(feathered),tampered,0.5,0.5974,0.4259,0.9921,0.4274,0.5974,0.9995,0.000541,0.000467,5258,42,7045,77655,90000,True
+RFBNet Forensic,rfb_net,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.45,0.4184,0.2645,0.5641,0.3324,0.4184,0.9593,0.040671,0.035111,4090,3160,8213,74537,90000,True
+MVSS-Net (Exp 7),mvss_net,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.9998,0.5882,0.4166,0.6252,0.5553,0.5882,0.9473,0.052718,0.045511,6832,4096,5471,73601,90000,True
+U-Net Retrained,unet,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.99,0.1034,0.0545,1.0,0.0545,0.1034,1.0,0.0,0.0,671,0,11632,77697,90000,True
+DeepLabV3 Retrained,deeplab,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.95,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,12303,77697,90000,True
+DeepLabV3+ Retrained,deeplabv3plus,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.99,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,12303,77697,90000,True
+SegFormer ViT,transformer,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.6,0.6436,0.4745,0.5622,0.7526,0.6436,0.9072,0.092796,0.080111,9259,7210,3044,70487,90000,True
+ResNet-50 FCN,resnet_fcn,Splicing (Sharp),malicious,malicious_splicing_(sharp),tampered,0.5,0.7145,0.5558,0.8904,0.5967,0.7145,0.9884,0.011635,0.010044,7341,904,4962,76793,90000,True
+RFBNet Forensic,rfb_net,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.45,0.1891,0.1044,0.5083,0.1161,0.1891,0.9949,0.005136,0.004911,457,442,3478,85623,90000,True
+MVSS-Net (Exp 7),mvss_net,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.9998,0.4538,0.2935,0.4094,0.509,0.4538,0.9664,0.033568,0.0321,2003,2889,1932,83176,90000,True
+U-Net Retrained,unet,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.99,0.6197,0.4489,0.6653,0.5799,0.6197,0.9867,0.013339,0.012756,2282,1148,1653,84917,90000,True
+DeepLabV3 Retrained,deeplab,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.95,0.081,0.0422,1.0,0.0422,0.081,1.0,0.0,0.0,166,0,3769,86065,90000,True
+DeepLabV3+ Retrained,deeplabv3plus,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.99,0.0,0.0,0.0,0.0,0.0,0.967,0.032952,0.031511,0,2836,3935,83229,90000,True
+SegFormer ViT,transformer,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.6,0.1749,0.0959,0.1698,0.1804,0.1749,0.9597,0.040342,0.038578,710,3472,3225,82593,90000,True
+ResNet-50 FCN,resnet_fcn,Copy-Move (Affine),malicious,malicious_copy-move_(affine),tampered,0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,3935,86065,90000,True
+RFBNet Forensic,rfb_net,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.45,0.0,0.0,0.0,0.0,0.0,0.9986,0.001368,0.001289,0,116,5195,84689,90000,True
+MVSS-Net (Exp 7),mvss_net,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.9998,0.006,0.003,0.0214,0.0035,0.006,0.9903,0.009693,0.009133,18,822,5177,83983,90000,True
+U-Net Retrained,unet,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.99,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,5195,84805,90000,True
+DeepLabV3 Retrained,deeplab,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.95,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,5195,84805,90000,True
+DeepLabV3+ Retrained,deeplabv3plus,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.99,0.0,0.0,0.0,0.0,0.0,0.9651,0.034904,0.032889,0,2960,5195,81845,90000,True
+SegFormer ViT,transformer,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.6,0.2505,0.1432,0.2434,0.2579,0.2505,0.9509,0.049113,0.046278,1340,4165,3855,80640,90000,True
+ResNet-50 FCN,resnet_fcn,Object Removal (Navier-Stokes),malicious,malicious_object_removal_(navier-stokes),tampered,0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,5195,84805,90000,True
+RFBNet Forensic,rfb_net,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.45,0.0004,0.0002,0.007,0.0002,0.0004,0.9983,0.001674,0.001578,1,142,5194,84663,90000,True
+MVSS-Net (Exp 7),mvss_net,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.9998,0.0056,0.0028,0.0203,0.0033,0.0056,0.9903,0.009669,0.009111,17,820,5178,83985,90000,True
+U-Net Retrained,unet,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.99,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,5195,84805,90000,True
+DeepLabV3 Retrained,deeplab,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.95,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,5195,84805,90000,True
+DeepLabV3+ Retrained,deeplabv3plus,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.99,0.0,0.0,0.0,0.0,0.0,0.9663,0.033701,0.031756,0,2858,5195,81947,90000,True
+SegFormer ViT,transformer,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.6,0.2482,0.1417,0.2505,0.246,0.2482,0.9549,0.045092,0.042489,1278,3824,3917,80981,90000,True
+ResNet-50 FCN,resnet_fcn,Object Removal (Telea),malicious,malicious_object_removal_(telea),tampered,0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,5195,84805,90000,True
+RFBNet Forensic,rfb_net,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.45,0.8352,0.717,0.7699,0.9126,0.8352,0.9779,0.022114,0.020456,6160,1841,590,81409,90000,True
+MVSS-Net (Exp 7),mvss_net,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.9998,0.7867,0.6484,0.6557,0.9831,0.7867,0.9581,0.041862,0.038722,6636,3485,114,79765,90000,True
+U-Net Retrained,unet,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.99,0.6499,0.4814,0.4814,1.0,0.6499,0.9127,0.087339,0.080789,6750,7271,0,75979,90000,True
+DeepLabV3 Retrained,deeplab,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.95,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,6750,83250,90000,True
+DeepLabV3+ Retrained,deeplabv3plus,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.99,0.0,0.0,0.0,0.0,0.0,0.9673,0.032745,0.030289,0,2726,6750,80524,90000,True
+SegFormer ViT,transformer,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.6,0.0008,0.0004,0.0008,0.0007,0.0008,0.9259,0.074138,0.068578,5,6172,6745,77078,90000,True
+ResNet-50 FCN,resnet_fcn,Manipulated Region Insertion,malicious,malicious_manipulated_region_insertion,tampered,0.5,0.0,0.0,0.0,0.0,0.0,1.0,0.0,0.0,0,0,6750,83250,90000,True

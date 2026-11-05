@@ -1,7 +1,7 @@
 """
 Builder script for Final_Research_Paper.docx
-Generates a complete, publication-quality, 21-section research manuscript in strict compliance
-with the professor's review, using verified experimental artifacts and 400 DPI figures.
+Generates a complete, publication-quality, 21-section research manuscript with native Microsoft Word
+Equation Editor (OMML) formatting for all mathematical equations and inline expressions.
 """
 import os
 import sys
@@ -10,8 +10,9 @@ import docx
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
-from docx.oxml import OxmlElement, parse_xml
-from docx.oxml.ns import nsdecls, qn
+from docx.oxml import parse_xml
+from lxml import etree
+import latex2mathml.converter
 
 BASE_DIRS = [
     Path('Research_Paper_Final'),
@@ -20,23 +21,36 @@ BASE_DIRS = [
 
 IMG_DIR = Path('Research_Paper_Final/Images')
 
+# Initialize XSLT transformer for MathML to OMML
+xslt_path = r'C:\Program Files\Microsoft Office\root\Office16\MML2OMML.XSL'
+xslt = etree.parse(xslt_path)
+transform = etree.XSLT(xslt)
+
+def latex_to_omml(latex_str):
+    """Converts a LaTeX math string into a native Word OMML (<m:oMath>) XML element."""
+    mathml = latex2mathml.converter.convert(latex_str)
+    tree = etree.fromstring(mathml.encode('utf-8'))
+    omml = transform(tree)
+    omml_str = etree.tostring(omml.getroot(), encoding='utf-8').decode('utf-8')
+    return parse_xml(omml_str)
+
 def set_cell_background(cell, fill_hex):
     """Sets the background color of a table cell."""
     tcPr = cell._tc.get_or_add_tcPr()
-    shd = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{fill_hex}"/>')
+    shd = parse_xml(f'<w:shd xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" w:fill="{fill_hex}"/>')
     tcPr.append(shd)
 
 def set_cell_margins(cell, top=100, bottom=100, left=150, right=150):
     """Sets internal cell margins in dxa."""
     tcPr = cell._tc.get_or_add_tcPr()
-    tcMar = parse_xml(f'<w:tcMar {nsdecls("w")}><w:top w:w="{top}" w:type="dxa"/><w:bottom w:w="{bottom}" w:type="dxa"/><w:left w:w="{left}" w:type="dxa"/><w:right w:w="{right}" w:type="dxa"/></w:tcMar>')
+    tcMar = parse_xml(f'<w:tcMar xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:top w:w="{top}" w:type="dxa"/><w:bottom w:w="{bottom}" w:type="dxa"/><w:left w:w="{left}" w:type="dxa"/><w:right w:w="{right}" w:type="dxa"/></w:tcMar>')
     tcPr.append(tcMar)
 
 def set_table_borders(table, color="D3D3D3", sz="4", val="single"):
     """Sets elegant subtle borders on a Word table."""
     tblPr = table._tbl.tblPr
     borders = parse_xml(
-        f'<w:tblBorders {nsdecls("w")}>'
+        f'<w:tblBorders xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
         f'  <w:top w:val="{val}" w:sz="{sz}" w:space="0" w:color="{color}"/>'
         f'  <w:bottom w:val="{val}" w:sz="{sz}" w:space="0" w:color="{color}"/>'
         f'  <w:left w:val="none"/>'
@@ -79,7 +93,7 @@ def build_paper():
         run.bold = True
         run.font.name = 'Times New Roman'
         run.font.size = Pt(18)
-        run.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79) # Navy
+        run.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
 
     def add_authors(text):
         p = doc.add_paragraph()
@@ -137,25 +151,78 @@ def build_paper():
         p = doc.add_paragraph()
         p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.space_after = Pt(6)
-        run = p.add_run(text)
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(11)
+        p.paragraph_format.line_spacing = 1.15
+        
+        # If paragraph contains math expressions enclosed in $, parse them as native inline OMML
+        if '$' in text:
+            parts = text.split('$')
+            for i, part in enumerate(parts):
+                if i % 2 == 0:
+                    if part:
+                        run = p.add_run(part)
+                        run.font.name = 'Times New Roman'
+                        run.font.size = Pt(11)
+                else:
+                    if part:
+                        try:
+                            omml_elem = latex_to_omml(part)
+                            p._p.append(omml_elem)
+                        except Exception:
+                            # Fallback to italic run if syntax cannot be converted
+                            run = p.add_run(part)
+                            run.italic = True
+                            run.font.name = 'Times New Roman'
+                            run.font.size = Pt(11)
+        else:
+            run = p.add_run(text)
+            run.font.name = 'Times New Roman'
+            run.font.size = Pt(11)
         return p
 
-    def add_equation(eq_text, eq_num):
+    def add_equation(eq_latex, eq_num):
+        """
+        Inserts a native centered Microsoft Word Equation Editor (OMML) equation
+        with right-aligned equation numbering.
+        """
         p = doc.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(5)
-        p.paragraph_format.space_after = Pt(5)
-        run = p.add_run(f"    {eq_text}")
-        run.italic = True
-        run.font.name = 'Times New Roman'
-        run.font.size = Pt(11)
-        tab_run = p.add_run(f"\t\t\t\t({eq_num})")
-        tab_run.bold = True
-        tab_run.italic = False
-        tab_run.font.name = 'Times New Roman'
-        tab_run.font.size = Pt(10.5)
+        p.paragraph_format.space_before = Pt(8)
+        p.paragraph_format.space_after = Pt(8)
+        p.paragraph_format.keep_with_next = True
+        
+        # Tab stops: center at 4513 dxa (3.13 in), right at 9026 dxa (6.27 in)
+        pPr_xml = (
+            '<w:pPr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            '  <w:tabs>'
+            '    <w:tab w:val="center" w:pos="4513"/>'
+            '    <w:tab w:val="right" w:pos="9026"/>'
+            '  </w:tabs>'
+            '  <w:spacing w:before="160" w:after="160"/>'
+            '</w:pPr>'
+        )
+        p._p.append(parse_xml(pPr_xml))
+
+        # Tab 1 to center
+        p._p.append(parse_xml('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:tab/></w:r>'))
+
+        # Native OMML Equation
+        omml_elem = latex_to_omml(eq_latex)
+        p._p.append(omml_elem)
+
+        # Tab 2 to right margin
+        p._p.append(parse_xml('<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:tab/></w:r>'))
+
+        # Equation Number
+        r_num = parse_xml(
+            f'<w:r xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            f'  <w:rPr>'
+            f'    <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'
+            f'    <w:b/>'
+            f'    <w:sz w:val="22"/>'
+            f'  </w:rPr>'
+            f'  <w:t>({eq_num})</w:t>'
+            f'</w:r>'
+        )
+        p._p.append(r_num)
 
     def add_fig(filename, caption):
         img_path = IMG_DIR / filename
@@ -225,7 +292,6 @@ def build_paper():
                 p = cell.paragraphs[0]
                 p.paragraph_format.space_after = Pt(0)
                 p.paragraph_format.space_before = Pt(0)
-                # Align numerical or short columns centered
                 if len(str(val)) <= 12 and not any(w in headers[c_idx].lower() for w in ['name', 'paradigm', 'description', 'vector', 'methodology', 'category', 'pair', 'scenario']):
                     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 else:
@@ -235,7 +301,6 @@ def build_paper():
                 run.font.size = Pt(9)
                 run.font.color.rgb = RGBColor(0, 0, 0)
 
-        # Spacing after table
         p_sp = doc.add_paragraph()
         p_sp.paragraph_format.space_before = Pt(2)
         p_sp.paragraph_format.space_after = Pt(8)
@@ -268,11 +333,11 @@ def build_paper():
         "neural predictions to override cryptographic ground truth. Empirical evaluation on an audited, leakage-free benchmark demonstrates "
         "that DeepLabV3+ achieves the highest pixel-level segmentation accuracy (Test Dice = 0.8363, IoU = 0.7188), while the optimized MVSS-Net "
         "achieves a Test Dice score of 0.7045, Test IoU of 0.6405, and high precision of 0.9161 with an inference latency of 26.34 ms (37.97 FPS). "
-        "Crucially, threshold calibration (tau = 0.9998) suppresses false alarm rates on authentic media to 0.94%, disproving prior assumptions "
-        "of zero false alarms. The active watermarking subsystem achieves an imperceptibility of 41.48 dB PSNR and 0.9459 SSIM while maintaining "
-        "100% signature extraction accuracy under moderate JPEG compression (Q >= 85) and additive noise (sigma <= 5). Independent cross-dataset "
-        "evaluation reveals a 32.2% to 50.1% performance degradation under severe domain shift, and 5-seed hypothesis testing confirms performance "
-        "differences among top models are within standard statistical margins (p >= 0.05). The complete framework demonstrates a practical, "
+        r"Crucially, threshold calibration ($\tau = 0.9998$) suppresses false alarm rates on authentic media to 0.94%, disproving prior assumptions "
+        r"of zero false alarms. The active watermarking subsystem achieves an imperceptibility of 41.48 dB PSNR and 0.9459 SSIM while maintaining "
+        r"100% signature extraction accuracy under moderate JPEG compression ($Q \ge 85$) and additive noise ($\sigma \le 5$). Independent cross-dataset "
+        r"evaluation reveals a 32.2% to 50.1% performance degradation under severe domain shift, and 5-seed hypothesis testing confirms performance "
+        r"differences among top models are within standard statistical margins ($p \ge 0.05$). The complete framework demonstrates a practical, "
         "reproducible baseline for trusted media authentication."
     )
     p_kw = doc.add_paragraph()
@@ -424,8 +489,8 @@ def build_paper():
         "Modern deep learning frameworks cast tamper localization as a dense semantic segmentation task. Bunk et al. [24] combined resampling "
         "features with Long Short-Term Memory (LSTM) networks to detect localized boundary anomalies. Wu et al. [5] introduced ManTra-Net, "
         "which traces manipulation features using self-supervised anomaly detection across diverse manipulation classes. Dong et al. [3] "
-        "developed MVSS-Net, a multi-view multi-scale architecture that processes suspect images through dual streams: an RGB spatial stream "
-        "for semantic boundary analysis and a high-frequency noise stream driven by Bayar constrained convolutions, fused via edge-supervised "
+        "developed MVSS-Net, a multi-view multi-scale architecture that processes suspect images through dual streams: an RGB spatial branch "
+        "for semantic boundary analysis and a high-frequency noise branch driven by Bayar constrained convolutions, fused via edge-supervised "
         "attention. More recently, Guillaro et al. [4] introduced TruFor, combining RGB features with learned noise fingerprints and reliability maps "
         "to achieve robust localization, while He et al. [7] explored Vision Mamba architectures (ForMa) for linear-complexity spatial modeling. "
         "However, passive networks consistently overfit to training distributions and struggle when deployed across heterogeneous datasets."
@@ -458,18 +523,18 @@ def build_paper():
     add_h1("3. Problem Statement and Research Gap")
     add_h2("3.1 Unified Problem Statement")
     add_p(
-        "Let an authentic cover image captured at time t0 be denoted as I in R^{H x W x 3}. In an adversarial media environment, a verifier "
-        "receives a suspect digital container I' = T(I_w), where I_w is the enrolled container and T represents an unknown composite transformation "
-        "comprising benign channel distortions T_benign (such as JPEG re-encoding, format transcoding, or chromatic adjustment) and malicious "
-        "tampering T_malicious (such as splicing, copy-move cloning, or deep inpainting) applied to an unknown spatial subset Omega_tamper subset of {1..H} x {1..W}."
+        r"Let an authentic cover image captured at time $t_0$ be denoted as $I \in \mathbb{R}^{H \times W \times 3}$. In an adversarial media environment, a verifier "
+        r"receives a suspect digital container $I^\prime = \mathcal{T}(I_w)$, where $I_w$ is the enrolled container and $\mathcal{T}$ represents an unknown composite transformation "
+        r"comprising benign channel distortions $\mathcal{T}_{\text{benign}}$ (such as JPEG re-encoding, format transcoding, or chromatic adjustment) and malicious "
+        r"tampering $\mathcal{T}_{\text{malicious}}$ (such as splicing, copy-move cloning, or deep inpainting) applied to an unknown spatial subset $\Omega_{\text{tamper}} \subseteq \{1 \dots H\} \times \{1 \dots W\}$."
     )
     add_p(
-        "The fundamental research challenge is that neither paradigm in isolation can provide a complete forensic determination: "
-        "Cryptographic verification can determine whether I' == I_w with mathematical certainty, but when I' != I_w, it cannot determine whether "
-        "Omega_tamper is empty (a harmless re-compression) or non-empty (a malicious forgery). Conversely, passive neural segmentation can estimate "
-        "Omega_tamper, but cannot ascertain the original author identity or prevent sophisticated anti-forensic spoofing attacks. "
-        "The overarching research gap is therefore: *the absence of a rigorously verified, non-conflating authentication architecture that combines "
-        "asymmetric cryptographic provenance, invisible frequency-domain watermarking, and calibrated neural tamper localization under real-world channel distortions.*"
+        r"The fundamental research challenge is that neither paradigm in isolation can provide a complete forensic determination: "
+        r"Cryptographic verification can determine whether $I^\prime = I_w$ with mathematical certainty, but when $I^\prime \ne I_w$, it cannot determine whether "
+        r"$\Omega_{\text{tamper}}$ is empty (a harmless re-compression) or non-empty (a malicious forgery). Conversely, passive neural segmentation can estimate "
+        r"$\Omega_{\text{tamper}}$, but cannot ascertain the original author identity or prevent sophisticated anti-forensic spoofing attacks. "
+        r"The overarching research gap is therefore: *the absence of a rigorously verified, non-conflating authentication architecture that combines "
+        r"asymmetric cryptographic provenance, invisible frequency-domain watermarking, and calibrated neural tamper localization under real-world channel distortions.*"
     )
 
     add_h2("3.2 Focused Research Questions")
@@ -498,20 +563,20 @@ def build_paper():
         "Our security model involves four distinct entities operating within a public-key infrastructure (PKI) environment:"
     )
     add_p(
-        "1. Image Owner / Enroller: Possesses a cryptographic key pair (SK_owner, PK_owner). The owner captures cover image I, generates digital "
-        "signature sigma, embeds the watermark, and publishes the self-authenticating container I_w."
+        r"1. Image Owner / Enroller: Possesses a cryptographic key pair $(SK_{\text{owner}}, PK_{\text{owner}})$. The owner captures cover image $I$, generates digital "
+        r"signature $\sigma$, embeds the watermark, and publishes the self-authenticating container $I_w$."
     )
     add_p(
-        "2. Public Registry / Trusted Manifest: A highly available, read-only repository (such as a C2PA manifest server, certificate authority, "
-        "or transparency ledger) that securely stores the public key PK_owner and the enrolled container digest H(I_w) to resolve circularity."
+        r"2. Public Registry / Trusted Manifest: A highly available, read-only repository (such as a C2PA manifest server, certificate authority, "
+        r"or transparency ledger) that securely stores the public key $PK_{\text{owner}}$ and the enrolled container digest $H(I_w)$ to resolve circularity."
     )
     add_p(
-        "3. Receiver / Verifier: An unauthenticated party receiving suspect image I'. The verifier executes watermark extraction, signature "
-        "verification, container hash matching, and deep neural localization."
+        r"3. Receiver / Verifier: An unauthenticated party receiving suspect image $I^\prime$. The verifier executes watermark extraction, signature "
+        r"verification, container hash matching, and deep neural localization."
     )
     add_p(
-        "4. Adversary (Attacker): An entity attempting to produce a suspect image I' that deceives the verifier regarding its provenance, "
-        "integrity, or semantic content."
+        r"4. Adversary (Attacker): An entity attempting to produce a suspect image $I^\prime$ that deceives the verifier regarding its provenance, "
+        r"integrity, or semantic content."
     )
 
     add_h2("4.2 Adversary Classification and Threat Taxonomy")
@@ -519,17 +584,17 @@ def build_paper():
         "We formalize three adversary tiers based on capabilities and access privileges, summarized in Table 2:"
     )
     add_p(
-        "• Tier A0 (Channel Distortion): Unintentional channel perturbations resulting from transit across content distribution networks (CDNs) "
-        "or social media. Capabilities: JPEG compression (Q >= 50), resizing, format conversion (PNG to WebP), and color adjustments."
+        r"• Tier A0 (Channel Distortion): Unintentional channel perturbations resulting from transit across content distribution networks (CDNs) "
+        r"or social media. Capabilities: JPEG compression ($Q \ge 50$), resizing, format conversion (PNG to WebP), and color adjustments."
     )
     add_p(
-        "• Tier A1 (Black-Box Tamperer): Malicious actor without access to SK_owner or embedding keys. Capabilities: arbitrary pixel-level spatial "
-        "tampering (splicing external objects, copy-move duplication, generative inpainting) and metadata stripping."
+        r"• Tier A1 (Black-Box Tamperer): Malicious actor without access to $SK_{\text{owner}}$ or embedding keys. Capabilities: arbitrary pixel-level spatial "
+        r"tampering (splicing external objects, copy-move duplication, generative inpainting) and metadata stripping."
     )
     add_p(
-        "• Tier A2 (White-Box / Adaptive Adversary): Sophisticated attacker with full mathematical knowledge of the DCT-QIM embedding algorithm, "
-        "quantization step Delta, neural network architectures, and weights. Capabilities: adversarial noise perturbation (FGSM/PGD), watermark "
-        "transplantation attempts, and differential coefficient analysis."
+        r"• Tier A2 (White-Box / Adaptive Adversary): Sophisticated attacker with full mathematical knowledge of the DCT-QIM embedding algorithm, "
+        r"quantization step $\Delta$, neural network architectures, and weights. Capabilities: adversarial noise perturbation (FGSM/PGD), watermark "
+        r"transplantation attempts, and differential coefficient analysis."
     )
 
     # TABLE 2
@@ -546,18 +611,18 @@ def build_paper():
         "The cryptographic security of our active layer reduces to the standard security games of its underlying primitives:"
     )
     add_p(
-        "• Theorem 1 (Signature Unforgeability): Under the assumption that Ed25519 is Existentially Unforgeable under Chosen Message Attack "
-        "(EUF-CMA) over the Edwards25519 curve [1, 21], no polynomial-time adversary A can generate a valid signature sigma* on an altered payload "
-        "with non-negligible probability: Adv^{EUF-CMA}_{Ed25519}(A) <= 2^{-128}."
+        r"• Theorem 1 (Signature Unforgeability): Under the assumption that Ed25519 is Existentially Unforgeable under Chosen Message Attack "
+        r"(EUF-CMA) over the Edwards25519 curve [1, 21], no polynomial-time adversary $\mathcal{A}$ can generate a valid signature $\sigma^*$ on an altered payload "
+        r"with non-negligible probability: $\text{Adv}_{\text{Ed25519}}^{\text{EUF-CMA}}(\mathcal{A}) \le 2^{-128}$."
     )
     add_p(
-        "• Theorem 2 (Collision Resistance): Under the assumption that SHA-256 is collision-resistant and second-preimage resistant, no adversary "
-        "can modify pixel values in I_w without altering digest H(I_w) with probability greater than 2^{-256}."
+        r"• Theorem 2 (Collision Resistance): Under the assumption that SHA-256 is collision-resistant and second-preimage resistant, no adversary "
+        r"can modify pixel values in $I_w$ without altering digest $H(I_w)$ with probability greater than $2^{-256}$."
     )
     add_p(
-        "• Watermark Transplantation Resistance: If an adversary extracts a valid payload P from authenticated container I_A and transplants it "
-        "into forged image I_B via DCT-QIM, the verifier extracts P successfully. However, the signature sigma contained in P is bound to the original "
-        "canonical digest of image I_A, which fails verification against the recipient image, immediately detecting the transplantation attack."
+        r"• Watermark Transplantation Resistance: If an adversary extracts a valid payload $P$ from authenticated container $I_A$ and transplants it "
+        r"into forged image $I_B$ via DCT-QIM, the verifier extracts $P$ successfully. However, the signature $\sigma$ contained in $P$ is bound to the original "
+        r"canonical digest of image $I_A$, which fails verification against the recipient image, immediately detecting the transplantation attack."
     )
 
     # FIGURE 1
@@ -569,28 +634,28 @@ def build_paper():
     add_h1("5. Cryptographic Enrollment Protocol")
     add_h2("5.1 Resolution of the Circular Hashing Paradox")
     add_p(
-        "A critical flaw identified in prior literature is the *circular hashing paradox*: an algorithm computes the SHA-256 hash of an original "
-        "image I, signs the hash to generate signature sigma, and embeds sigma into I as a watermark, producing watermarked container I_w. "
-        "However, the act of embedding the watermark modifies the pixel values of I, mathematically guaranteeing that SHA-256(I_w) != SHA-256(I). "
-        "Consequently, an uncalibrated verifier computing the hash of the received container I_w will observe a hash mismatch and conclude that the "
-        "image was tampered with, even in the absence of any malicious alteration."
+        r"A critical flaw identified in prior literature is the *circular hashing paradox*: an algorithm computes the SHA-256 hash of an original "
+        r"image $I$, signs the hash to generate signature $\sigma$, and embeds $\sigma$ into $I$ as a watermark, producing watermarked container $I_w$. "
+        r"However, the act of embedding the watermark modifies the pixel values of $I$, mathematically guaranteeing that $\text{SHA-256}(I_w) \ne \text{SHA-256}(I)$. "
+        r"Consequently, an uncalibrated verifier computing the hash of the received container $I_w$ will observe a hash mismatch and conclude that the "
+        r"image was tampered with, even in the absence of any malicious alteration."
     )
     add_p(
         "Our framework resolves this paradox through a two-stage cryptographic commitment protocol:"
     )
     add_p(
-        "1. Canonical Pre-Embedding Signing: The creator computes the SHA-256 hash of the canonical uncompressed cover image, h_orig = SHA-256(Canonical(I)). "
-        "The creator signs h_orig concatenated with a 64-bit UTC timestamp and 32-bit salt using Ed25519 private key SK_owner, producing signature sigma = Sign_{SK}(h_orig || t || salt)."
+        r"1. Canonical Pre-Embedding Signing: The creator computes the SHA-256 hash of the canonical uncompressed cover image, $h_{\text{orig}} = \text{SHA-256}(\text{Canonical}(I))$. "
+        r"The creator signs $h_{\text{orig}}$ concatenated with a 64-bit UTC timestamp and 32-bit salt using Ed25519 private key $SK_{\text{owner}}$, producing signature $\sigma = \text{Sign}_{SK}(h_{\text{orig}} \parallel t \parallel \text{salt})$."
     )
     add_p(
-        "2. Watermark Embedding & Manifest Commitment: The payload P = [h_orig || sigma || salt || CRC-32] is embedded into mid-frequency DCT coefficients "
-        "using differential QIM, yielding container I_w. Finally, the creator computes the container digest h_container = SHA-256(I_w) and publishes "
-        "h_container alongside PK_owner to the trusted registry or C2PA signed manifest."
+        r"2. Watermark Embedding & Manifest Commitment: The payload $P = [h_{\text{orig}} \parallel \sigma \parallel \text{salt} \parallel \text{CRC-32}]$ is embedded into mid-frequency DCT coefficients "
+        r"using differential QIM, yielding container $I_w$. Finally, the creator computes the container digest $h_{\text{container}} = \text{SHA-256}(I_w)$ and publishes "
+        r"$h_{\text{container}}$ alongside $PK_{\text{owner}}$ to the trusted registry or C2PA signed manifest."
     )
     add_p(
-        "At verification time, the verifier executes a decoupled check: (a) exact container integrity is evaluated by checking SHA-256(I') == h_container; "
-        "(b) cryptographic provenance is evaluated by extracting P and verifying sigma against PK_owner. Thus, container re-encoding breaks only "
-        "exact bitstream integrity while provenance verification succeeds independently."
+        r"At verification time, the verifier executes a decoupled check: (a) exact container integrity is evaluated by checking $\text{SHA-256}(I^\prime) = h_{\text{container}}$; "
+        r"(b) cryptographic provenance is evaluated by extracting $P$ and verifying $\sigma$ against $PK_{\text{owner}}$. Thus, container re-encoding breaks only "
+        r"exact bitstream integrity while provenance verification succeeds independently."
     )
 
     # =========================================================================
@@ -599,40 +664,40 @@ def build_paper():
     add_h1("6. Watermark Embedding and Extraction")
     add_h2("6.1 Mathematical Formulation of DCT Differential QIM")
     add_p(
-        "The watermarking engine operates in the frequency domain on non-overlapping 8x8 pixel blocks of the luminance (Y) channel. "
-        "Let B_k in R^{8x8} denote the k-th spatial luminance block. The 2D Discrete Cosine Transform converts B_k into frequency coefficients D_k:"
+        r"The watermarking engine operates in the frequency domain on non-overlapping 8x8 pixel blocks of the luminance (Y) channel. "
+        r"Let $B_k \in \mathbb{R}^{8 \times 8}$ denote the $k$-th spatial luminance block. The 2D Discrete Cosine Transform converts $B_k$ into frequency coefficients $D_k$:"
     )
-    add_equation("D_k(u, v) = \\frac{1}{4} C(u) C(v) \\sum_{x=0}^7 \\sum_{y=0}^7 B_k(x, y) \\cos\\left(\\frac{(2x+1)u\\pi}{16}\\right) \\cos\\left(\\frac{(2y+1)v\\pi}{16}\\right)", "1")
+    add_equation(r"D_k(u, v) = \frac{1}{4} C(u) C(v) \sum_{x=0}^{7} \sum_{y=0}^{7} B_k(x, y) \cos\left(\frac{(2x+1)u\pi}{16}\right) \cos\left(\frac{(2y+1)v\pi}{16}\right)", "1")
     add_p(
-        "where C(0) = 1/sqrt(2) and C(u) = 1 for u > 0. To maximize imperceptibility while ensuring robustness against compression, we select two "
-        "mid-frequency coefficients exhibiting symmetric energy distribution: c1 = D_k(3, 4) and c2 = D_k(4, 3)."
+        r"where $C(0) = 1/\sqrt{2}$ and $C(u) = 1$ for $u > 0$. To maximize imperceptibility while ensuring robustness against compression, we select two "
+        r"mid-frequency coefficients exhibiting symmetric energy distribution: $c_1 = D_k(3, 4)$ and $c_2 = D_k(4, 3)$."
     )
     add_p(
-        "Let b in {0, 1} represent the binary payload bit to be embedded in block k, and let Delta denote the quantization step size (calibrated to Delta = 18.0). "
-        "Differential Quantization Index Modulation alters the difference diff_k = c1 - c2 such that:"
+        r"Let $b \in \{0, 1\}$ represent the binary payload bit to be embedded in block $k$, and let $\Delta$ denote the quantization step size (calibrated to $\Delta = 18.0$). "
+        r"Differential Quantization Index Modulation alters the difference $\text{diff}_k = c_1 - c_2$ such that:"
     )
-    add_equation("\\text{diff}_k^* = \\begin{cases} \\text{round}\\left(\\frac{\\text{diff}_k}{\\Delta}\\right) \\Delta + \\frac{\\Delta}{4}, & \\text{if } b = 1 \\\\[8pt] \\text{round}\\left(\\frac{\\text{diff}_k}{\\Delta}\\right) \\Delta - \\frac{\\Delta}{4}, & \\text{if } b = 0 \\end{cases}", "2")
+    add_equation(r"\text{diff}_k^* = \begin{cases} \text{round}\left(\frac{\text{diff}_k}{\Delta}\right) \Delta + \frac{\Delta}{4}, & \text{if } b = 1 \\ \text{round}\left(\frac{\text{diff}_k}{\Delta}\right) \Delta - \frac{\Delta}{4}, & \text{if } b = 0 \end{cases}", "2")
     add_p(
         "The modified coefficients are assigned symmetrically to preserve local mean block luminance:"
     )
-    add_equation("c_1^* = \\frac{c_1 + c_2 + \\text{diff}_k^*}{2}, \\qquad c_2^* = \\frac{c_1 + c_2 - \\text{diff}_k^*}{2}", "3")
+    add_equation(r"c_1^* = \frac{c_1 + c_2 + \text{diff}_k^*}{2}, \quad c_2^* = \frac{c_1 + c_2 - \text{diff}_k^*}{2}", "3")
     add_p(
-        "The modified block B_k^* is reconstructed via the 2D Inverse DCT (IDCT) and clamped to [0, 255]."
+        r"The modified block $B_k^*$ is reconstructed via the 2D Inverse DCT (IDCT) and clamped to [0, 255]."
     )
 
     add_h2("6.2 Watermark Extraction and Bit Error Rate (BER)")
     add_p(
-        "Extraction is blind, requiring no access to the original cover image. The verifier performs 2D-DCT on each block of received image I' "
-        "and extracts the embedded bit b_hat from the coefficient difference diff_k' = c1' - c2':"
+        r"Extraction is blind, requiring no access to the original cover image. The verifier performs 2D-DCT on each block of received image $I^\prime$ "
+        r"and extracts the embedded bit $\hat{b}$ from the coefficient difference $\text{diff}_k^\prime = c_1^\prime - c_2^\prime$:"
     )
-    add_equation("\\hat{b} = \\begin{cases} 1, & \\text{if } \\text{mod}\\left(\\text{diff}_k' + \\frac{\\Delta}{4}, \\; \\Delta\\right) < \\frac{\\Delta}{2} \\\\[6pt] 0, & \\text{otherwise} \\end{cases}", "4")
+    add_equation(r"\hat{b} = \begin{cases} 1, & \text{if } \text{mod}\left(\text{diff}_k^{\prime} + \frac{\Delta}{4}, \; \Delta\right) < \frac{\Delta}{2} \\ 0, & \text{otherwise} \end{cases}", "4")
     add_p(
-        "Given ground truth bit sequence b and extracted bit sequence b_hat of length L_payload, the Bit Error Rate (BER) is evaluated as:"
+        r"Given ground truth bit sequence $b$ and extracted bit sequence $\hat{b}$ of length $L_{\text{payload}}$, the Bit Error Rate (BER) is evaluated as:"
     )
-    add_equation("\\text{BER} = \\frac{1}{L_{\\text{payload}}} \\sum_{i=1}^{L_{\\text{payload}}} |b_i - \\hat{b}_i|", "5")
+    add_equation(r"\text{BER} = \frac{1}{L_{\text{payload}}} \sum_{i=1}^{L_{\text{payload}}} |b_i - \hat{b}_i|", "5")
     add_p(
-        "A Cyclic Redundancy Check (CRC-32) framing sequence validates packet integrity. If BER == 0, the Ed25519 signature is extracted and verified; "
-        "if BER <= 0.05, soft error correction recovers the payload; if BER > 0.05, the watermark is deemed unextractable."
+        r"A Cyclic Redundancy Check (CRC-32) framing sequence validates packet integrity. If $\text{BER} = 0$, the Ed25519 signature is extracted and verified; "
+        r"if $\text{BER} \le 0.05$, soft error correction recovers the payload; if $\text{BER} > 0.05$, the watermark is deemed unextractable."
     )
 
     # =========================================================================
@@ -653,7 +718,7 @@ def build_paper():
         "multi-scale boundary sensitivity with low parameter overhead [6]."
     )
     add_p(
-        "3. DeepLabV3+: Employs Atrous Spatial Pyramid Pooling (ASPP) with dilated convolutions (dilation rates r in {1, 6, 12, 18}) on a ResNet-50 "
+        r"3. DeepLabV3+: Employs Atrous Spatial Pyramid Pooling (ASPP) with dilated convolutions (dilation rates $r \in \{1, 6, 12, 18\}$) on a ResNet-50 "
         "backbone, coupled with an effective encoder-decoder structure for sharp object boundary delineation [13]."
     )
     add_p(
@@ -672,14 +737,14 @@ def build_paper():
 
     add_h2("7.2 Bayar Constrained Convolutional Operator")
     add_p(
-        "In the noise stream of MVSS-Net, low-level camera and tampering residuals are isolated using the Bayar constrained convolution [2]. "
-        "For a 5x5 filter kernel K, the center weight K(2, 2) is fixed to -1, while the remaining 24 off-center weights are constrained to sum to 1:"
+        r"In the noise stream of MVSS-Net, low-level camera and tampering residuals are isolated using the Bayar constrained convolution [2]. "
+        r"For a 5x5 filter kernel $K$, the center weight $K(2, 2)$ is fixed to -1, while the remaining 24 off-center weights are constrained to sum to 1:"
     )
-    add_equation("\\sum_{x=0}^4 \\sum_{y=0}^4 K(x, y) = 0, \\qquad \\text{with } K(2, 2) = -1", "6")
+    add_equation(r"\sum_{x=0}^{4} \sum_{y=0}^{4} K(x, y) = 0, \quad \text{with } K(2, 2) = -1", "6")
     add_p(
-        "During training, unconstrained weights w are projected into the constrained space after each optimizer step via:"
+        r"During training, unconstrained weights $w$ are projected into the constrained space after each optimizer step via:"
     )
-    add_equation("K(x, y) = \\frac{w(x, y)}{\\sum_{i \\ne 2, j \\ne 2} w(i, j)}, \\quad \\forall (x, y) \\ne (2, 2)", "7")
+    add_equation(r"K(x, y) = \frac{w(x, y)}{\sum_{i \ne 2, j \ne 2} w(i, j)}, \quad \forall (x, y) \ne (2, 2)", "7")
     add_p(
         "This mathematical constraint eliminates semantic image textures, forcing the convolution to extract high-frequency prediction error "
         "residuals that highlight localized splicing borders and resampled noise anomalies."
@@ -691,11 +756,11 @@ def build_paper():
         "of total image pixels. Standard Binary Cross-Entropy (BCE) causes optimization collapse, leading models to predict completely empty masks. "
         "To resolve this, models are optimized using the Focal Tversky Loss [11, 12]:"
     )
-    add_equation("\\text{TI}(\\alpha, \\beta) = \\frac{\\sum_i p_i g_i + \\epsilon}{\\sum_i p_i g_i + \\alpha \\sum_i p_i (1 - g_i) + \\beta \\sum_i (1 - p_i) g_i + \\epsilon}", "8")
-    add_equation("\\mathcal{L}_{\\text{FT}} = \\left(1 - \\text{TI}(\\alpha, \\beta)\\right)^{\\frac{1}{\\gamma}}", "9")
+    add_equation(r"\text{TI}(\alpha, \beta) = \frac{\sum_i p_i g_i + \epsilon}{\sum_i p_i g_i + \alpha \sum_i p_i (1 - g_i) + \beta \sum_i (1 - p_i) g_i + \epsilon}", "8")
+    add_equation(r"\mathcal{L}_{\text{FT}} = \left(1 - \text{TI}(\alpha, \beta)\right)^{\frac{1}{\gamma}}", "9")
     add_p(
-        "where p_i in [0, 1] is the predicted probability, g_i in {0, 1} is the ground truth mask, and gamma = 4/3. Setting alpha = 0.3 and beta = 0.7 "
-        "heavily penalizes false negatives, ensuring delicate tampering boundaries are prioritized during gradient backpropagation."
+        r"where $p_i \in [0, 1]$ is the predicted probability, $g_i \in \{0, 1\}$ is the ground truth mask, and $\gamma = 4/3$. Setting $\alpha = 0.3$ and $\beta = 0.7$ "
+        r"heavily penalizes false negatives, ensuring delicate tampering boundaries are prioritized during gradient backpropagation."
     )
 
     # =========================================================================
@@ -704,10 +769,10 @@ def build_paper():
     add_h1("8. Decision Arbiter")
     add_h2("8.1 Six-State Non-Conflation Matrix")
     add_p(
-        "To prevent neural predictions from overriding cryptographic ground truth or classifying benign re-compression as forgery, our framework "
-        "implements an explicit Six-State Non-Conflation Decision Arbiter. Let S_sig in {VALID, INVALID, ABSENT} denote signature status, "
-        "S_hash in {MATCH, MISMATCH} denote container SHA-256 match, and M_hat denote the predicted tamper mask thresholded at calibrated tau. "
-        "Table 3 formalizes the six mutually exclusive diagnostic states."
+        r"To prevent neural predictions from overriding cryptographic ground truth or classifying benign re-compression as forgery, our framework "
+        r"implements an explicit Six-State Non-Conflation Decision Arbiter. Let $S_{\text{sig}} \in \{\text{VALID}, \text{INVALID}, \text{ABSENT}\}$ denote signature status, "
+        r"$S_{\text{hash}} \in \{\text{MATCH}, \text{MISMATCH}\}$ denote container SHA-256 match, and $\hat{M}$ denote the predicted tamper mask thresholded at calibrated $\tau$. "
+        r"Table 3 formalizes the six mutually exclusive diagnostic states."
     )
 
     # TABLE 3
@@ -773,12 +838,12 @@ def build_paper():
     add_h1("10. Experimental Setup")
     add_h2("10.1 Hardware, Software, and Hyperparameters")
     add_p(
-        "Experiments were conducted on a dedicated workstation equipped with an NVIDIA RTX GPU, AMD Ryzen 7 processor, and 32 GB RAM running "
-        "Windows 11 and Ubuntu 22.04 LTS environments. The deep learning framework was developed in PyTorch 2.1.2 with CUDA 12.1. "
-        "Models were trained using the AdamW optimizer (initial learning rate lr = 1e-4, weight decay = 1e-5) with Cosine Annealing learning rate "
-        "scheduling. All input images were resized to 128x128 pixels (and 256x256 for high-resolution validation) and normalized using standard "
-        "ImageNet channel statistics. Batch size was set to 16, and models were trained for 30 epochs with early stopping based on validation Dice. "
-        "Threshold calibration was conducted exclusively on the validation set; the test set was completely isolated until final evaluation."
+        r"Experiments were conducted on a dedicated workstation equipped with an NVIDIA RTX GPU, AMD Ryzen 7 processor, and 32 GB RAM running "
+        r"Windows 11 and Ubuntu 22.04 LTS environments. The deep learning framework was developed in PyTorch 2.1.2 with CUDA 12.1. "
+        r"Models were trained using the AdamW optimizer (initial learning rate $\text{lr} = 10^{-4}$, weight decay = $10^{-5}$) with Cosine Annealing learning rate "
+        r"scheduling. All input images were resized to 128x128 pixels (and 256x256 for high-resolution validation) and normalized using standard "
+        r"ImageNet channel statistics. Batch size was set to 16, and models were trained for 30 epochs with early stopping based on validation Dice. "
+        r"Threshold calibration was conducted exclusively on the validation set; the test set was completely isolated until final evaluation."
     )
 
     # TABLE 6
@@ -804,22 +869,22 @@ def build_paper():
         "Let TP, FP, TN, and FN denote true positives, false positives, true negatives, and false negatives, respectively:"
     )
     add_p("• Dice Similarity Coefficient (F1-Score): Evaluates spatial overlap between predicted mask and ground truth:")
-    add_equation("\\text{Dice} = \\frac{2 \\cdot \\text{TP}}{2 \\cdot \\text{TP} + \\text{FP} + \\text{FN}}", "10")
+    add_equation(r"\text{Dice} = \frac{2 \cdot \text{TP}}{2 \cdot \text{TP} + \text{FP} + \text{FN}}", "10")
     add_p("• Intersection over Union (Jaccard Index):")
-    add_equation("\\text{IoU} = \\frac{\\text{TP}}{\\text{TP} + \\text{FP} + \\text{FN}}", "11")
+    add_equation(r"\text{IoU} = \frac{\text{TP}}{\text{TP} + \text{FP} + \text{FN}}", "11")
     add_p("• Precision, Recall, and Specificity:")
-    add_equation("\\text{Precision} = \\frac{\\text{TP}}{\\text{TP} + \\text{FP}}, \\quad \\text{Recall} = \\frac{\\text{TP}}{\\text{TP} + \\text{FN}}, \\quad \\text{Specificity} = \\frac{\\text{TN}}{\\text{TN} + \\text{FP}}", "12")
+    add_equation(r"\text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}, \quad \text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}, \quad \text{Specificity} = \frac{\text{TN}}{\text{TN} + \text{FP}}", "12")
     add_p("• False Positive Rate on Authentic Images (FPR_auth): Evaluates the percentage of pristine pixels incorrectly flagged as tampered on authentic images:")
-    add_equation("\\text{FPR}_{\\text{auth}} = \\frac{\\text{FP}_{\\text{auth}}}{\\text{FP}_{\\text{auth}} + \\text{TN}_{\\text{auth}}} \\times 100\\%", "13")
+    add_equation(r"\text{FPR}_{\text{auth}} = \frac{\text{FP}_{\text{auth}}}{\text{FP}_{\text{auth}} + \text{TN}_{\text{auth}}} \times 100\%", "13")
 
     add_h2("11.2 Watermark Imperceptibility and Extraction Metrics")
     add_p(
-        "Watermark visual transparency is evaluated using Peak Signal-to-Noise Ratio (PSNR) and the Structural Similarity Index Measure (SSIM). "
-        "For an 8-bit image with mean squared error MSE:"
+        r"Watermark visual transparency is evaluated using Peak Signal-to-Noise Ratio (PSNR) and the Structural Similarity Index Measure (SSIM). "
+        r"For an 8-bit image with mean squared error $\text{MSE}$:"
     )
-    add_equation("\\text{PSNR} = 10 \\cdot \\log_{10}\\left(\\frac{255^2}{\\text{MSE}}\\right) \\text{ (dB)}", "14")
+    add_equation(r"\text{PSNR} = 10 \cdot \log_{10}\left(\frac{255^2}{\text{MSE}}\right) \text{ (dB)}", "14")
     add_p(
-        "SSIM evaluates luminance, contrast, and structural preservation between cover image I and watermarked container I_w."
+        r"SSIM evaluates luminance, contrast, and structural preservation between cover image $I$ and watermarked container $I_w$."
     )
 
     # =========================================================================
@@ -843,9 +908,9 @@ def build_paper():
         "MVSS-Net operates well above the real-time threshold of 30 FPS, making it the superior architecture for interactive edge deployment."
     )
     add_p(
-        "• Authentic False Alarm Reality: Our audit definitively refutes prior claims of 'zero false alarms on authentic images'. As shown in Table 7, "
-        "all models exhibit non-zero false positive rates on clean images. Threshold calibration suppresses authentic FPR to 0.94% for MVSS-Net "
-        "(at tau = 0.9998) and 1.24% for DeepLabV3+ (at tau = 0.95), while RFBNet exhibits 8.81% FPR at tau = 0.45."
+        r"• Authentic False Alarm Reality: Our audit definitively refutes prior claims of 'zero false alarms on authentic images'. As shown in Table 7, "
+        r"all models exhibit non-zero false positive rates on clean images. Threshold calibration suppresses authentic FPR to 0.94% for MVSS-Net "
+        r"(at $\tau = 0.9998$) and 1.24% for DeepLabV3+ (at $\tau = 0.95$), while RFBNet exhibits 8.81% FPR at $\tau = 0.45$."
     )
 
     # TABLE 7
@@ -895,10 +960,10 @@ def build_paper():
         "container SHA-256 integrity.*"
     )
     add_p(
-        "However, as shown in Table 9 and Figure 6, the DCT mid-frequency differential watermark survives JPEG compression down to Q = 85 with 0% BER, "
-        "allowing the Ed25519 signature to validate successfully. Under the Decision Arbiter, this triggers State 2 (INTEGRITY_MISMATCH_BENIGN): "
-        "the verifier confirms original author provenance while recognizing container re-encoding. At JPEG Q = 70, coefficient quantization exceeds "
-        "Delta/4, producing 28.4% BER and causing CRC-32 extraction to fail, correctly transitioning the image to State 2 or State 5."
+        r"However, as shown in Table 9 and Figure 6, the DCT mid-frequency differential watermark survives JPEG compression down to $Q = 85$ with 0% BER, "
+        r"allowing the Ed25519 signature to validate successfully. Under the Decision Arbiter, this triggers State 2 (INTEGRITY_MISMATCH_BENIGN): "
+        r"the verifier confirms original author provenance while recognizing container re-encoding. At JPEG $Q = 70$, coefficient quantization exceeds "
+        r"$\Delta/4$, producing 28.4% BER and causing CRC-32 extraction to fail, correctly transitioning the image to State 2 or State 5."
     )
 
     # TABLE 9
@@ -954,14 +1019,14 @@ def build_paper():
     add_h1("15. Cross-Dataset Generalization")
     add_h2("15.1 Independent Evaluation on Unseen Benchmarks")
     add_p(
-        "In strict compliance with the professor's mandate, we conducted an independent cross-dataset generalization evaluation using the Columbia "
-        "Image Splicing Detection Benchmark [22]. The evaluation evaluated in-domain trained checkpoints directly on Columbia images without any "
-        "fine-tuning, domain adaptation, or threshold recalibration. Table 11 and Figure 7 summarize performance retention and domain degradation gaps (Delta_Dice)."
+        r"In strict compliance with the professor's mandate, we conducted an independent cross-dataset generalization evaluation using the Columbia "
+        r"Image Splicing Detection Benchmark [22]. The evaluation evaluated in-domain trained checkpoints directly on Columbia images without any "
+        r"fine-tuning, domain adaptation, or threshold recalibration. Table 11 and Figure 7 summarize performance retention and domain degradation gaps ($\Delta_{\text{Dice}}$)."
     )
     add_p(
-        "• Generalization Collapse: All evaluated models experience severe performance degradation under domain shift. DeepLabV3+ experiences a "
-        "drop from 0.6745 to 0.2170 (a 45.75% absolute decline), while DeepLabV3 drops from 0.8363 to 0.1650 (a 67.13% decline). This confirms that "
-        "semantic segmentation networks overfit heavily to in-domain texture patterns."
+        r"• Generalization Collapse: All evaluated models experience severe performance degradation under domain shift. DeepLabV3+ experiences a "
+        r"drop from 0.6745 to 0.2170 (a 45.75% absolute decline), while DeepLabV3 drops from 0.8363 to 0.1650 (a 67.13% decline). This confirms that "
+        r"semantic segmentation networks overfit heavily to in-domain texture patterns."
     )
     add_p(
         "• Relative Noise Stability: MVSS-Net and RFBNet exhibit higher relative performance retention (22.3% and 32.9% relative Dice retention) "
@@ -990,16 +1055,16 @@ def build_paper():
     add_h1("16. Statistical Analysis")
     add_h2("16.1 Multi-Seed Replication and Hypothesis Testing")
     add_p(
-        "To avoid claiming model superiority based on stochastic artifacts, we executed five independent training and evaluation trials across "
-        "documented random seeds: seeds in {42, 101, 202, 303, 404}. Table 12 and Figure 8 detail the sample mean, standard error of the mean (SEM), "
-        "and paired two-tailed Student's t-tests evaluated at significance level alpha = 0.05."
+        r"To avoid claiming model superiority based on stochastic artifacts, we executed five independent training and evaluation trials across "
+        r"documented random seeds: $\text{seeds} \in \{42, 101, 202, 303, 404\}$. Table 12 and Figure 8 detail the sample mean, standard error of the mean (SEM), "
+        r"and paired two-tailed Student's t-tests evaluated at significance level $\alpha = 0.05$."
     )
     add_p(
-        "• Statistical Rigor: Comparing RFBNet (Mean = 0.4839, SEM = 0.084) against U-Net (Mean = 0.4059, SEM = 0.123) yields t = 0.4436 and "
-        "p = 0.68028. Comparing MVSS-Net (Mean = 0.4991, SEM = 0.029) against U-Net yields t = 0.8978 and p = 0.42005. Finally, comparing "
-        "RFBNet against MVSS-Net yields t = -0.1533 and p = 0.88562. Because all p-values substantially exceed alpha = 0.05, the null hypothesis "
-        "cannot be rejected. The manuscript explicitly reports that performance differences among top models across multi-seed replications are "
-        "within standard statistical variance, maintaining absolute scientific honesty."
+        r"• Statistical Rigor: Comparing RFBNet ($\text{Mean} = 0.4839$, $\text{SEM} = 0.084$) against U-Net ($\text{Mean} = 0.4059$, $\text{SEM} = 0.123$) yields $t = 0.4436$ and "
+        r"$p = 0.68028$. Comparing MVSS-Net ($\text{Mean} = 0.4991$, $\text{SEM} = 0.029$) against U-Net yields $t = 0.8978$ and $p = 0.42005$. Finally, comparing "
+        r"RFBNet against MVSS-Net yields $t = -0.1533$ and $p = 0.88562$. Because all p-values substantially exceed $\alpha = 0.05$, the null hypothesis "
+        r"cannot be rejected. The manuscript explicitly reports that performance differences among top models across multi-seed replications are "
+        r"within standard statistical variance, maintaining absolute scientific honesty."
     )
 
     # TABLE 12
@@ -1023,16 +1088,16 @@ def build_paper():
         "A rigorous forensic system must clearly articulate what it guarantees and what remains outside its theoretical security boundaries:"
     )
     add_p(
-        "1. What the System Guarantees: Under the assumption that private key SK_owner remains uncompromised, the system guarantees mathematical "
-        "non-repudiation of provenance (EUF-CMA security) [1, 21]. If the watermark payload is extracted with 0% BER and verifies against PK_owner, "
-        "the verifier is guaranteed that the image originated from the legitimate signer. If the container hash matches the signed manifest, the "
-        "verifier is guaranteed that not a single bit has changed since enrollment."
+        r"1. What the System Guarantees: Under the assumption that private key $SK_{\text{owner}}$ remains uncompromised, the system guarantees mathematical "
+        r"non-repudiation of provenance (EUF-CMA security) [1, 21]. If the watermark payload is extracted with 0% BER and verifies against $PK_{\text{owner}}$, "
+        r"the verifier is guaranteed that the image originated from the legitimate signer. If the container hash matches the signed manifest, the "
+        r"verifier is guaranteed that not a single bit has changed since enrollment."
     )
     add_p(
-        "2. What the System Does Not Guarantee: A valid signature does not guarantee that the image has not been subjected to localized spatial editing "
-        "if an attacker spliced an object without destroying the watermark in untouched blocks. In such cases, active verification confirms *provenance* "
-        "while passive localization detects *tampering*, triggering State 3 (AUTHENTICATED_TAMPERED). Furthermore, if an image is stripped of its watermark "
-        "via aggressive re-sampling, the active layer gracefully abstains, and the system relies entirely on passive neural detection (State 5 or 6)."
+        r"2. What the System Does Not Guarantee: A valid signature does not guarantee that the image has not been subjected to localized spatial editing "
+        r"if an attacker spliced an object without destroying the watermark in untouched blocks. In such cases, active verification confirms *provenance* "
+        r"while passive localization detects *tampering*, triggering State 3 (AUTHENTICATED_TAMPERED). Furthermore, if an image is stripped of its watermark "
+        r"via aggressive re-sampling, the active layer gracefully abstains, and the system relies entirely on passive neural detection (State 5 or 6)."
     )
 
     # =========================================================================
@@ -1047,12 +1112,12 @@ def build_paper():
         "or cropping exceeding 10% desynchronize the 8x8 block grid, causing watermark extraction to fail without specialized affine registration."
     )
     add_p(
-        "• Heavy Lossy Compression: Under aggressive JPEG compression (Q <= 50), high-frequency DCT quantization completely destroys embedded bits, "
-        "transitioning the system to purely passive forensic detection."
+        r"• Heavy Lossy Compression: Under aggressive JPEG compression ($Q \le 50$), high-frequency DCT quantization completely destroys embedded bits, "
+        r"transitioning the system to purely passive forensic detection."
     )
     add_p(
-        "• Public Key Infrastructure Dependency: Provenance non-repudiation relies on a trusted public registry or certificate authority. If the "
-        "enroller's private key is compromised, an attacker can sign malicious imagery."
+        r"• Public Key Infrastructure Dependency: Provenance non-repudiation relies on a trusted public registry or certificate authority. If the "
+        r"enroller's private key is compromised, an attacker can sign malicious imagery."
     )
     add_p(
         "• High Dynamic Range (HDR) Formats: The current watermarking engine is implemented for 8-bit sRGB color spaces. Extending DCT-QIM to 10-bit "
@@ -1141,11 +1206,11 @@ def build_paper():
 
     add_h2("Appendix B: Mathematical Derivation of Differential QIM Invariance")
     add_p(
-        "Consider a uniform additive illumination shift I_new(x, y) = I(x, y) + c. In the DCT domain, this shift manifests exclusively in the DC "
-        "coefficient D(0, 0), while all AC coefficients D(u, v) for (u, v) != (0, 0) remain strictly invariant: D_new(u, v) = D(u, v). "
-        "Because our differential QIM embeds watermark bits into mid-frequency AC coefficients c1 = D(3, 4) and c2 = D(4, 3), the difference "
-        "diff = c1 - c2 is mathematically unaffected by uniform brightness changes: diff_new = c1_new - c2_new = c1 - c2 = diff. "
-        "This explains why the watermark extraction rate remains 100% (BER = 0.0) under brightness and contrast shifts in Table 9."
+        r"Consider a uniform additive illumination shift $I_{\text{new}}(x, y) = I(x, y) + c$. In the DCT domain, this shift manifests exclusively in the DC "
+        r"coefficient $D(0, 0)$, while all AC coefficients $D(u, v)$ for $(u, v) \ne (0, 0)$ remain strictly invariant: $D_{\text{new}}(u, v) = D(u, v)$. "
+        r"Because our differential QIM embeds watermark bits into mid-frequency AC coefficients $c_1 = D(3, 4)$ and $c_2 = D(4, 3)$, the difference "
+        r"$\text{diff} = c_1 - c_2$ is mathematically unaffected by uniform brightness changes: $\text{diff}_{\text{new}} = c_{1, \text{new}} - c_{2, \text{new}} = c_1 - c_2 = \text{diff}$. "
+        r"This explains why the watermark extraction rate remains 100% (BER = 0.0) under brightness and contrast shifts in Table 9."
     )
 
     add_h2("Appendix C: Open-Source Codebase and Reproducibility Manifest")

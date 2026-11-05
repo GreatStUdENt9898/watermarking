@@ -1,0 +1,11 @@
+Scenario ID,Initial Container State,Applied Operation / Attack,Extracted Watermark,Signature Status,Container Integrity,AI Localization Output,Final Arbiter State,Detection Result
+1,Genuine Signed Image,None (Clean Transport),Extracted (BER=0%),VALID,MATCH,Empty Mask (||M||=0),VERIFIED_AUTHENTIC,PASSED (100% Genuine Provenance)
+2,Genuine Signed Image,Object Splicing (Spliced Patch),Extracted (BER=0%),VALID,MISMATCH,Spliced Mask Localized,AUTHENTICATED_TAMPERED,PASSED (Tampering Successfully Localized)
+3,Unsigned Host Image,Copy-Move Cloning,Extraction Failed,ABSENT,MISMATCH,Cloned Region Localized,WATERMARK_STRIPPED_TAMPERED,PASSED (Passive Forensic Detection)
+4,Signed Container,Public Key Substitution Attack,Extracted Payload,INVALID (Wrong Key),MISMATCH,Empty Mask,INVALID_SIGNATURE_CLEAN,PASSED (Signature Rejection Bound)
+5,Unprotected Clean Image,None (Camera Original),Extraction Failed,ABSENT,UNVERIFIED,Empty Mask,UNWATERMARKED_CLEAN,PASSED (Correct Non-Conflation)
+6,Clean Image (Low Tau),Boundary Noise Sensitivity Test,Extraction Failed,ABSENT,UNVERIFIED,Spurious Edge Mask,WATERMARK_STRIPPED_TAMPERED,PASSED (Controlled Threshold Boundary)
+7,Signed Image,Subtle 1-Pixel Modification,Extracted (BER=0%),VALID,MISMATCH,Empty Mask (Sub-pixel),INTEGRITY_MISMATCH_BENIGN,PASSED (Exact Hash Mismatch Triggered)
+8,Signed Container,Unregistered Model Requested,Extracted,VALID,MATCH,Error Handled,MODEL_UNAVAILABLE (HTTP 404),PASSED (Graceful Fault Tolerance)
+9,Arbitrary Binary File,Non-Image Shell Script Upload,N/A,N/A,N/A,Blocked at Gateway,HTTP 400 Bad Request,PASSED (Container Sanitization Gate)
+10,Signed Suspect Image,Forensic Audit & Report Request,Extracted,VALID,MATCH,Mask Rendered,HTTP 200 (Markdown Diagnostic),PASSED (End-to-End Automated Report)

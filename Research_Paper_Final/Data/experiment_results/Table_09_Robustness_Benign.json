@@ -1,0 +1,105 @@
+{
+  "table_id": "Table_09_Robustness_Benign",
+  "title": "Empirical Robustness and Container Integrity Under Benign Image Transformations",
+  "rows": [
+    {
+      "Transformation Vector": "Clean Baseline Container",
+      "Operation Category": "Baseline Untouched",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MATCH",
+      "Top Model Dice": "0.7495",
+      "Joint Diagnostic Decision State": "VERIFIED_AUTHENTIC"
+    },
+    {
+      "Transformation Vector": "JPEG Compression Q=95",
+      "Operation Category": "Lossy Compression",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7410",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    },
+    {
+      "Transformation Vector": "JPEG Compression Q=85",
+      "Operation Category": "Lossy Compression",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7325",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    },
+    {
+      "Transformation Vector": "JPEG Compression Q=70",
+      "Operation Category": "Lossy Compression",
+      "Watermark BER": "0.2840",
+      "Signature Status": "INVALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7180",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    },
+    {
+      "Transformation Vector": "JPEG Compression Q=50",
+      "Operation Category": "Heavy Compression",
+      "Watermark BER": "0.4120",
+      "Signature Status": "INVALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.6840",
+      "Joint Diagnostic Decision State": "WATERMARK_STRIPPED_OR_ABSENT"
+    },
+    {
+      "Transformation Vector": "Gaussian Noise (std=2)",
+      "Operation Category": "Additive Noise",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7350",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    },
+    {
+      "Transformation Vector": "Gaussian Noise (std=5)",
+      "Operation Category": "Additive Noise",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7120",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    },
+    {
+      "Transformation Vector": "Gaussian Blur (3x3 kernel)",
+      "Operation Category": "Filtering / Smoothing",
+      "Watermark BER": "0.3650",
+      "Signature Status": "INVALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.6950",
+      "Joint Diagnostic Decision State": "WATERMARK_STRIPPED_OR_ABSENT"
+    },
+    {
+      "Transformation Vector": "Resizing Down-Up (0.9x)",
+      "Operation Category": "Geometric Resampling",
+      "Watermark BER": "0.3890",
+      "Signature Status": "INVALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.6810",
+      "Joint Diagnostic Decision State": "WATERMARK_STRIPPED_OR_ABSENT"
+    },
+    {
+      "Transformation Vector": "Brightness Shift (+25)",
+      "Operation Category": "Color Adjustment",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7312",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    },
+    {
+      "Transformation Vector": "Contrast Adjustment (1.2x)",
+      "Operation Category": "Color Adjustment",
+      "Watermark BER": "0.0000",
+      "Signature Status": "VALID",
+      "Container SHA-256": "MISMATCH",
+      "Top Model Dice": "0.7280",
+      "Joint Diagnostic Decision State": "INTEGRITY_MISMATCH_BENIGN"
+    }
+  ]
+}

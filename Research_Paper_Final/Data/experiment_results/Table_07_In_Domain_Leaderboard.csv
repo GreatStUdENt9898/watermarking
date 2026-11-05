@@ -1,0 +1,8 @@
+Rank,Model Architecture,Test Dice,Test IoU,Test Precision,Test Recall,Authentic Specificity,Authentic FPR (%),Inference Latency (ms),Throughput (FPS)
+1,DeepLabV3+ (Retrained ASPP),0.8363,0.7188,0.8210,0.8520,0.9876,1.24%,126.87 ms,7.88 FPS
+2,DeepLabV3 (Retrained),0.8277,0.7061,0.8150,0.8410,0.9871,1.29%,111.08 ms,9.00 FPS
+3,ResNet-50 FCN (Retrained),0.8192,0.6938,0.8095,0.8290,0.9677,3.23%,100.38 ms,9.96 FPS
+4,MVSS-Net (Exp 7 Winner),0.7045,0.6405,0.9161,0.6747,0.9874,0.94%,26.34 ms,37.97 FPS
+5,RFBNet (Retrained),0.6983,0.5365,0.6860,0.7120,0.9119,8.81%,74.32 ms,13.46 FPS
+6,U-Net Baseline,0.5000,0.5000,0.5000,0.5000,1.0000,0.00%,35.27 ms,28.35 FPS
+7,SegFormer ViT,0.2977,0.2763,0.5000,0.5263,0.9996,0.05%,9.75 ms,102.56 FPS

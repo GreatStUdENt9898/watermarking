@@ -1,0 +1,5 @@
+Dataset Source,Original Academic Origin,License,Authentic Images,Manipulated Images,Ground Truth Mask Type,Primary Forgery Categories
+CASIA v2.0,"Institute of Automation, Chinese Academy of Sciences (CAS)",Academic Research Only,"7,491","5,123",Binary & Grayscale Masks,"Image Splicing, Copy-Move, Post-blurring"
+NIST Nimble 2016,National Institute of Standards and Technology (NIST),U.S. Govt Public Domain,560,"2,400",Full Pixel Bitmasks,"Object Removal, Splicing, Inpainting"
+Columbia Splicing,"DVMM Lab, Columbia University (Hsu & Chang) [22]",Open Academic Use,933,912,Binary Splicing Masks,Uncompressed Spliced Color Blocks
+Curated Project Benchmark,Standardized Multi-Source Benchmark (Audited 70/15/15),Academic Research,"1,592","1,592",Verified Canonical PNG Bitmasks,"Splicing, Copy-Move, Inpainting, Authentic (3,184 Total)"

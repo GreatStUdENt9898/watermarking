@@ -1,0 +1,36 @@
+{
+  "table_id": "Table_12_Statistical_Hypothesis_Tests",
+  "title": "Five-Seed Multi-Trial Statistical Significance and Hypothesis Testing",
+  "rows": [
+    {
+      "Comparison Pair": "RFBNet vs. U-Net Baseline",
+      "Model A Mean (SEM)": "0.4839 (0.084)",
+      "Model B Mean (SEM)": "0.4059 (0.123)",
+      "Mean Difference": "+0.0780",
+      "t-Statistic": "0.4436",
+      "Degrees of Freedom": "4",
+      "Two-Tailed p-Value": "0.68028",
+      "Statistically Significant? (alpha=0.05)": "No (p >= 0.05, Null Not Rejected)"
+    },
+    {
+      "Comparison Pair": "MVSS-Net vs. U-Net Baseline",
+      "Model A Mean (SEM)": "0.4991 (0.029)",
+      "Model B Mean (SEM)": "0.4059 (0.123)",
+      "Mean Difference": "+0.0932",
+      "t-Statistic": "0.8978",
+      "Degrees of Freedom": "4",
+      "Two-Tailed p-Value": "0.42005",
+      "Statistically Significant? (alpha=0.05)": "No (p >= 0.05, Null Not Rejected)"
+    },
+    {
+      "Comparison Pair": "RFBNet vs. MVSS-Net",
+      "Model A Mean (SEM)": "0.4839 (0.084)",
+      "Model B Mean (SEM)": "0.4991 (0.029)",
+      "Mean Difference": "-0.0152",
+      "t-Statistic": "-0.1533",
+      "Degrees of Freedom": "4",
+      "Two-Tailed p-Value": "0.88562",
+      "Statistically Significant? (alpha=0.05)": "No (p >= 0.05, Null Not Rejected)"
+    }
+  ]
+}

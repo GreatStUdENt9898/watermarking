@@ -1,0 +1,48 @@
+{
+  "table_id": "Table_01_Paradigm_Comparison",
+  "title": "Comparative Analysis of Digital Image Authentication Paradigms",
+  "rows": [
+    {
+      "Paradigm": "Active Fragile Watermarking",
+      "Key Methodology": "Spatial LSB / Block DCT bit embedding",
+      "Seminal References": "Walton (1995), Wong (1998)",
+      "Key Strengths": "Mathematical non-repudiation; fast bit checking",
+      "Identified Limitations": "Cannot localize partial edits; fails under any benign re-compression"
+    },
+    {
+      "Paradigm": "Robust Spread-Spectrum Watermark",
+      "Key Methodology": "DWT / SVD singular value differential modulation",
+      "Seminal References": "Cox et al. (1997) [9], Kang et al. (2003)",
+      "Key Strengths": "High survival against geometric and compression attacks",
+      "Identified Limitations": "Intrusive visual artifacts; low payload capacity (<64 bits); zero spatial localization"
+    },
+    {
+      "Paradigm": "Asymmetric Cryptographic Manifests",
+      "Key Methodology": "C2PA signed metadata claims & SHA-256 bindings",
+      "Seminal References": "C2PA Spec v1.3 (2023) [8], RFC 8032 [21]",
+      "Key Strengths": "Cryptographically unforgeable provenance under PKI",
+      "Identified Limitations": "Stripped completely during social media transit or screenshotting; cannot localize pixel manipulation"
+    },
+    {
+      "Paradigm": "Passive Deep Convolutional Networks",
+      "Key Methodology": "Constrained convolutions & noise residual streams",
+      "Seminal References": "Bayar & Stamm (2018) [2], Dong et al. (2023) [3]",
+      "Key Strengths": "Requires no prior enrollment; detects forensic noise inconsistencies",
+      "Identified Limitations": "High false alarm rate on authentic textures; vulnerable to out-of-distribution post-processing"
+    },
+    {
+      "Paradigm": "Vision Transformers & State-Space Models",
+      "Key Methodology": "Hierarchical attention (SegFormer) & Mamba (ForMa)",
+      "Seminal References": "Guillaro et al. (2023) [4], He et al. (2024) [7]",
+      "Key Strengths": "State-of-the-art cross-dataset generalization; long-range contextual reasoning",
+      "Identified Limitations": "High GPU memory requirements; sensitivity to high-frequency watermark perturbations"
+    },
+    {
+      "Paradigm": "Proposed Dual-Layer Architecture",
+      "Key Methodology": "Dual-stage Ed25519 DCT-QIM + 7 Retrained Deep Models",
+      "Seminal References": "Present Research (2026)",
+      "Key Strengths": "Cryptographic non-repudiation + calibrated pixel-level localization + non-conflation",
+      "Identified Limitations": "Watermark desynchronization under severe geometric rotation (>5 deg) without registration"
+    }
+  ]
+}

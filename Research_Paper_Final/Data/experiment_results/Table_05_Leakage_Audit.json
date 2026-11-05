@@ -1,0 +1,54 @@
+{
+  "table_id": "Table_05_Leakage_Audit",
+  "title": "Comprehensive Dataset Leakage Verification Audit",
+  "rows": [
+    {
+      "Audit Verification Check": "Exact Duplicate Images (SHA-256)",
+      "Train vs. Val Overlap": "0 duplicates (0.0%)",
+      "Train vs. Test Overlap": "0 duplicates (0.0%)",
+      "Val vs. Test Overlap": "0 duplicates (0.0%)",
+      "Required Standard": "0 Duplicates",
+      "Audit Result Status": "PASSED (Zero Duplicate Leakage)"
+    },
+    {
+      "Audit Verification Check": "Shared Source Image Scene IDs",
+      "Train vs. Val Overlap": "0 shared scenes",
+      "Train vs. Test Overlap": "0 shared scenes",
+      "Val vs. Test Overlap": "0 shared scenes",
+      "Required Standard": "Disjoint Groups",
+      "Audit Result Status": "PASSED (Group Disjointness Verified)"
+    },
+    {
+      "Audit Verification Check": "Perceptual Hash Near-Duplicates (dHash <= 4)",
+      "Train vs. Val Overlap": "0 matching hashes",
+      "Train vs. Test Overlap": "0 matching hashes",
+      "Val vs. Test Overlap": "0 matching hashes",
+      "Required Standard": "0 Matches",
+      "Audit Result Status": "PASSED (Perceptual Separation Confirmed)"
+    },
+    {
+      "Audit Verification Check": "Original / Manipulated Derivative Overlap",
+      "Train vs. Val Overlap": "0 cross-split pairs",
+      "Train vs. Test Overlap": "0 cross-split pairs",
+      "Val vs. Test Overlap": "0 cross-split pairs",
+      "Required Standard": "Same-Split Isolation",
+      "Audit Result Status": "PASSED (Derivatives Isolated in Same Partition)"
+    },
+    {
+      "Audit Verification Check": "Shared Donor Images in Splicing",
+      "Train vs. Val Overlap": "0 donor leaks",
+      "Train vs. Test Overlap": "0 donor leaks",
+      "Val vs. Test Overlap": "0 donor leaks",
+      "Required Standard": "Disjoint Donors",
+      "Audit Result Status": "PASSED (Donor Trees Strictly Partitioned)"
+    },
+    {
+      "Audit Verification Check": "Augmented Image Cross-Pollination",
+      "Train vs. Val Overlap": "0 augmented leaks",
+      "Train vs. Test Overlap": "0 augmented leaks",
+      "Val vs. Test Overlap": "0 augmented leaks",
+      "Required Standard": "Zero Cross-Pollination",
+      "Audit Result Status": "PASSED (Online Augmentation Confined)"
+    }
+  ]
+}

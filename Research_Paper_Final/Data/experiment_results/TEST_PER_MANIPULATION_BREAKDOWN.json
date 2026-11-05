@@ -1,0 +1,184 @@
+{
+  "mvss_net_optimized_exp7": {
+    "authentic": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 1.0,
+      "f1": 0.0,
+      "specificity": 0.9906
+    },
+    "copy-move": {
+      "dice": 0.7095,
+      "iou": 0.5498,
+      "precision": 0.6458,
+      "recall": 0.7872,
+      "f1": 0.7095,
+      "specificity": 0.9869
+    },
+    "splicing": {
+      "dice": 0.601,
+      "iou": 0.4296,
+      "precision": 0.5955,
+      "recall": 0.6066,
+      "f1": 0.601,
+      "specificity": 0.9816
+    }
+  },
+  "mvss_net_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.6266,
+      "iou": 0.4563,
+      "precision": 0.6644,
+      "recall": 0.593,
+      "f1": 0.6266,
+      "specificity": 0.9909
+    },
+    "splicing": {
+      "dice": 0.1915,
+      "iou": 0.1059,
+      "precision": 1.0,
+      "recall": 0.1059,
+      "f1": 0.1915,
+      "specificity": 1.0
+    }
+  },
+  "unet_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 0.9999
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "deeplab_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "deeplabv3plus_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "resnet_fcn_baseline": {
+    "authentic": {
+      "dice": 1.0,
+      "iou": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "specificity": 1.0
+    },
+    "copy-move": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 1.0
+    }
+  },
+  "transformer_baseline": {
+    "authentic": {
+      "dice": 0.5,
+      "iou": 0.5,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.5,
+      "specificity": 0.9995
+    },
+    "copy-move": {
+      "dice": 0.1907,
+      "iou": 0.1054,
+      "precision": 1.0,
+      "recall": 0.1054,
+      "f1": 0.1907,
+      "specificity": 1.0
+    },
+    "splicing": {
+      "dice": 0.0,
+      "iou": 0.0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "specificity": 0.9996
+    }
+  }
+}

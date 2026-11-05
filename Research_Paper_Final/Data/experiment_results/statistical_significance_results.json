@@ -1,0 +1,327 @@
+{
+  "metadata": {
+    "n_seeds": 5,
+    "seeds": [
+      42,
+      101,
+      202,
+      303,
+      404
+    ],
+    "epochs_per_run": 8,
+    "test_sample_count": 4,
+    "timestamp": "2026-10-28T20:01:46Z"
+  },
+  "summary_statistics": {
+    "rfb_net": {
+      "n_trials": 5,
+      "seeds": [
+        42,
+        101,
+        202,
+        303,
+        404
+      ],
+      "dice_mean": 0.4839,
+      "dice_std": 0.1877,
+      "dice_sem": 0.084,
+      "score_mean": 54.41,
+      "score_std": 17.3,
+      "score_sem": 7.74,
+      "per_seed_dice": [
+        0.5479,
+        0.7014,
+        0.1851,
+        0.5016,
+        0.4835
+      ],
+      "per_seed_scores": [
+        57.41,
+        75.98,
+        29.12,
+        48.34,
+        61.2
+      ]
+    },
+    "mvss_net": {
+      "n_trials": 5,
+      "seeds": [
+        42,
+        101,
+        202,
+        303,
+        404
+      ],
+      "dice_mean": 0.4991,
+      "dice_std": 0.0647,
+      "dice_sem": 0.0289,
+      "score_mean": 58.08,
+      "score_std": 8.69,
+      "score_sem": 3.88,
+      "per_seed_dice": [
+        0.4526,
+        0.5493,
+        0.5869,
+        0.4445,
+        0.4621
+      ],
+      "per_seed_scores": [
+        50.26,
+        68.8,
+        60.97,
+        62.27,
+        48.09
+      ]
+    },
+    "unet": {
+      "n_trials": 5,
+      "seeds": [
+        42,
+        101,
+        202,
+        303,
+        404
+      ],
+      "dice_mean": 0.4059,
+      "dice_std": 0.2752,
+      "dice_sem": 0.1231,
+      "score_mean": 45.43,
+      "score_std": 28.24,
+      "score_sem": 12.63,
+      "per_seed_dice": [
+        0.2737,
+        0.4828,
+        0.7021,
+        0.0,
+        0.5707
+      ],
+      "per_seed_scores": [
+        37.66,
+        64.88,
+        69.98,
+        0.0,
+        54.61
+      ]
+    }
+  },
+  "pairwise_hypothesis_tests": {
+    "RFBNet vs UNet Baseline": {
+      "model_a": "rfb_net",
+      "model_b": "unet",
+      "mean_a": 0.4839,
+      "mean_b": 0.4059,
+      "mean_diff": 0.078,
+      "t_statistic": 0.4436,
+      "degrees_of_freedom": 4,
+      "p_value_two_tailed": 0.68028,
+      "statistically_significant_at_05": false,
+      "conclusion": "No statistically significant difference (p=0.68028 >= 0.05, t=0.44)"
+    },
+    "MVSSNet vs UNet Baseline": {
+      "model_a": "mvss_net",
+      "model_b": "unet",
+      "mean_a": 0.4991,
+      "mean_b": 0.4059,
+      "mean_diff": 0.0932,
+      "t_statistic": 0.8978,
+      "degrees_of_freedom": 4,
+      "p_value_two_tailed": 0.42005,
+      "statistically_significant_at_05": false,
+      "conclusion": "No statistically significant difference (p=0.42005 >= 0.05, t=0.90)"
+    },
+    "RFBNet vs MVSSNet": {
+      "model_a": "rfb_net",
+      "model_b": "mvss_net",
+      "mean_a": 0.4839,
+      "mean_b": 0.4991,
+      "mean_diff": -0.0152,
+      "t_statistic": -0.1533,
+      "degrees_of_freedom": 4,
+      "p_value_two_tailed": 0.88562,
+      "statistically_significant_at_05": false,
+      "conclusion": "No statistically significant difference (p=0.88562 >= 0.05, t=-0.15)"
+    }
+  },
+  "per_run_records": [
+    {
+      "model_key": "rfb_net",
+      "seed": 42,
+      "calibrated_tau": 0.6,
+      "best_val_dice": 0.657,
+      "tamper_dice": 0.5479,
+      "tamper_iou": 0.3773,
+      "tamper_recall": 0.5993,
+      "tamper_precision": 0.5046,
+      "auth_specificity": 0.9964,
+      "score_out_of_100": 57.41
+    },
+    {
+      "model_key": "mvss_net",
+      "seed": 42,
+      "calibrated_tau": 0.6,
+      "best_val_dice": 0.1734,
+      "tamper_dice": 0.4526,
+      "tamper_iou": 0.2925,
+      "tamper_recall": 0.5486,
+      "tamper_precision": 0.3852,
+      "auth_specificity": 0.985,
+      "score_out_of_100": 50.26
+    },
+    {
+      "model_key": "unet",
+      "seed": 42,
+      "calibrated_tau": 0.4,
+      "best_val_dice": 0.3505,
+      "tamper_dice": 0.2737,
+      "tamper_iou": 0.1586,
+      "tamper_recall": 0.4742,
+      "tamper_precision": 0.1924,
+      "auth_specificity": 0.9308,
+      "score_out_of_100": 37.66
+    },
+    {
+      "model_key": "rfb_net",
+      "seed": 101,
+      "calibrated_tau": 0.7,
+      "best_val_dice": 0.6521,
+      "tamper_dice": 0.7014,
+      "tamper_iou": 0.5401,
+      "tamper_recall": 0.9053,
+      "tamper_precision": 0.5724,
+      "auth_specificity": 0.9965,
+      "score_out_of_100": 75.98
+    },
+    {
+      "model_key": "mvss_net",
+      "seed": 101,
+      "calibrated_tau": 0.5,
+      "best_val_dice": 0.2683,
+      "tamper_dice": 0.5493,
+      "tamper_iou": 0.3787,
+      "tamper_recall": 0.9882,
+      "tamper_precision": 0.3804,
+      "auth_specificity": 0.9612,
+      "score_out_of_100": 68.8
+    },
+    {
+      "model_key": "unet",
+      "seed": 101,
+      "calibrated_tau": 0.45,
+      "best_val_dice": 0.5228,
+      "tamper_dice": 0.4828,
+      "tamper_iou": 0.3182,
+      "tamper_recall": 0.9882,
+      "tamper_precision": 0.3194,
+      "auth_specificity": 0.9563,
+      "score_out_of_100": 64.88
+    },
+    {
+      "model_key": "rfb_net",
+      "seed": 202,
+      "calibrated_tau": 0.45,
+      "best_val_dice": 0.3333,
+      "tamper_dice": 0.1851,
+      "tamper_iou": 0.102,
+      "tamper_recall": 0.3533,
+      "tamper_precision": 0.1254,
+      "auth_specificity": 0.9076,
+      "score_out_of_100": 29.12
+    },
+    {
+      "model_key": "mvss_net",
+      "seed": 202,
+      "calibrated_tau": 0.7,
+      "best_val_dice": 0.2904,
+      "tamper_dice": 0.5869,
+      "tamper_iou": 0.4154,
+      "tamper_recall": 0.645,
+      "tamper_precision": 0.5385,
+      "auth_specificity": 0.9836,
+      "score_out_of_100": 60.97
+    },
+    {
+      "model_key": "unet",
+      "seed": 202,
+      "calibrated_tau": 0.5,
+      "best_val_dice": 0.4324,
+      "tamper_dice": 0.7021,
+      "tamper_iou": 0.5409,
+      "tamper_recall": 0.7041,
+      "tamper_precision": 0.7,
+      "auth_specificity": 0.996,
+      "score_out_of_100": 69.98
+    },
+    {
+      "model_key": "rfb_net",
+      "seed": 303,
+      "calibrated_tau": 0.7,
+      "best_val_dice": 0.5361,
+      "tamper_dice": 0.5016,
+      "tamper_iou": 0.3348,
+      "tamper_recall": 0.3872,
+      "tamper_precision": 0.7123,
+      "auth_specificity": 0.9967,
+      "score_out_of_100": 48.34
+    },
+    {
+      "model_key": "mvss_net",
+      "seed": 303,
+      "calibrated_tau": 0.8,
+      "best_val_dice": 0.2406,
+      "tamper_dice": 0.4445,
+      "tamper_iou": 0.2858,
+      "tamper_recall": 0.9772,
+      "tamper_precision": 0.2877,
+      "auth_specificity": 0.9454,
+      "score_out_of_100": 62.27
+    },
+    {
+      "model_key": "unet",
+      "seed": 303,
+      "calibrated_tau": 0.5,
+      "best_val_dice": 0.3333,
+      "tamper_dice": 0.0,
+      "tamper_iou": 0.0,
+      "tamper_recall": 0.0,
+      "tamper_precision": 0.0,
+      "auth_specificity": 0.9999,
+      "score_out_of_100": 0.0
+    },
+    {
+      "model_key": "rfb_net",
+      "seed": 404,
+      "calibrated_tau": 0.5,
+      "best_val_dice": 0.2367,
+      "tamper_dice": 0.4835,
+      "tamper_iou": 0.3188,
+      "tamper_recall": 0.8664,
+      "tamper_precision": 0.3353,
+      "auth_specificity": 0.9488,
+      "score_out_of_100": 61.2
+    },
+    {
+      "model_key": "mvss_net",
+      "seed": 404,
+      "calibrated_tau": 0.6,
+      "best_val_dice": 0.2987,
+      "tamper_dice": 0.4621,
+      "tamper_iou": 0.3005,
+      "tamper_recall": 0.4615,
+      "tamper_precision": 0.4627,
+      "auth_specificity": 0.9753,
+      "score_out_of_100": 48.09
+    },
+    {
+      "model_key": "unet",
+      "seed": 404,
+      "calibrated_tau": 0.5,
+      "best_val_dice": 0.4848,
+      "tamper_dice": 0.5707,
+      "tamper_iou": 0.3993,
+      "tamper_recall": 0.4624,
+      "tamper_precision": 0.7452,
+      "auth_specificity": 0.9929,
+      "score_out_of_100": 54.61
+    }
+  ]
+}

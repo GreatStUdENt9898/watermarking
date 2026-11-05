@@ -1,0 +1,76 @@
+{
+  "table_id": "Table_11_Cross_Dataset",
+  "title": "Cross-Dataset Generalization Performance and Domain Degradation Analysis",
+  "rows": [
+    {
+      "Model Architecture": "DeepLabV3+ (Retrained ASPP)",
+      "In-Domain Test Dice": "0.6745",
+      "Cross-Dataset Dice": "0.2170",
+      "Generalization Gap (Delta)": "0.4575",
+      "Relative Retention (%)": "32.2%",
+      "Cross-Dataset IoU": "0.1217",
+      "Cross Recall": "0.1496",
+      "Cross Precision": "0.3946"
+    },
+    {
+      "Model Architecture": "RFBNet (Retrained)",
+      "In-Domain Test Dice": "0.6521",
+      "Cross-Dataset Dice": "0.2146",
+      "Generalization Gap (Delta)": "0.4375",
+      "Relative Retention (%)": "32.9%",
+      "Cross-Dataset IoU": "0.1202",
+      "Cross Recall": "0.2767",
+      "Cross Precision": "0.1752"
+    },
+    {
+      "Model Architecture": "DeepLabV3 (Retrained)",
+      "In-Domain Test Dice": "0.8363",
+      "Cross-Dataset Dice": "0.1650",
+      "Generalization Gap (Delta)": "0.6713",
+      "Relative Retention (%)": "19.7%",
+      "Cross-Dataset IoU": "0.0899",
+      "Cross Recall": "0.1130",
+      "Cross Precision": "0.3056"
+    },
+    {
+      "Model Architecture": "MVSS-Net (Exp 7 Winner)",
+      "In-Domain Test Dice": "0.6479",
+      "Cross-Dataset Dice": "0.1442",
+      "Generalization Gap (Delta)": "0.5037",
+      "Relative Retention (%)": "22.3%",
+      "Cross-Dataset IoU": "0.0777",
+      "Cross Recall": "0.1676",
+      "Cross Precision": "0.1266"
+    },
+    {
+      "Model Architecture": "ResNet-50 FCN (Retrained)",
+      "In-Domain Test Dice": "0.1369",
+      "Cross-Dataset Dice": "0.1305",
+      "Generalization Gap (Delta)": "0.0064",
+      "Relative Retention (%)": "95.3%",
+      "Cross-Dataset IoU": "0.0698",
+      "Cross Recall": "0.1068",
+      "Cross Precision": "0.1677"
+    },
+    {
+      "Model Architecture": "SegFormer ViT",
+      "In-Domain Test Dice": "0.1966",
+      "Cross-Dataset Dice": "0.1223",
+      "Generalization Gap (Delta)": "0.0743",
+      "Relative Retention (%)": "62.2%",
+      "Cross-Dataset IoU": "0.0651",
+      "Cross Recall": "0.1596",
+      "Cross Precision": "0.0992"
+    },
+    {
+      "Model Architecture": "U-Net (Retrained)",
+      "In-Domain Test Dice": "0.4306",
+      "Cross-Dataset Dice": "0.1212",
+      "Generalization Gap (Delta)": "0.3094",
+      "Relative Retention (%)": "28.1%",
+      "Cross-Dataset IoU": "0.0645",
+      "Cross Recall": "0.1573",
+      "Cross Precision": "0.0986"
+    }
+  ]
+}

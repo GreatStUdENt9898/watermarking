@@ -1,0 +1,107 @@
+[
+  {
+    "section": "Abstract",
+    "paragraphs": []
+  },
+  {
+    "section": "1. Introduction",
+    "paragraphs": []
+  },
+  {
+    "section": "2. Related Work",
+    "paragraphs": []
+  },
+  {
+    "section": "3. Problem Statement and Research Gap",
+    "paragraphs": []
+  },
+  {
+    "section": "4. Threat Model and Attacker Analysis",
+    "paragraphs": [
+      "We formalize three adversary tiers based on capabilities and access privileges, summarized in Table 2:",
+      "The cryptographic security of our active layer reduces to the standard security games of its underlying primitives:"
+    ]
+  },
+  {
+    "section": "5. Cryptographic Enrollment Protocol",
+    "paragraphs": []
+  },
+  {
+    "section": "6. Watermark Embedding and Extraction",
+    "paragraphs": [
+      "The modified block $B_k^*$ is reconstructed via the 2D Inverse DCT (IDCT) and clamped to [0, 255].",
+      "Given ground truth bit sequence $b$ and extracted bit sequence $\\hat{b}$ of length $L_{\\text{payload}}$, the Bit Error Rate (BER) is evaluated as:"
+    ]
+  },
+  {
+    "section": "7. Tamper Localization Network",
+    "paragraphs": [
+      "To perform rigorous comparative evaluation, our framework implements and evaluates seven distinct neural segmentation architectures:",
+      "6. U-Net Baseline: Symmetric contracting-expansive encoder-decoder network with skip connections, serving as a classical benchmark [14].",
+      "During training, unconstrained weights $w$ are projected into the constrained space after each optimizer step via:"
+    ]
+  },
+  {
+    "section": "8. Decision Arbiter",
+    "paragraphs": []
+  },
+  {
+    "section": "9. Dataset Description and Leakage Verification",
+    "paragraphs": []
+  },
+  {
+    "section": "10. Experimental Setup",
+    "paragraphs": []
+  },
+  {
+    "section": "11. Evaluation Metrics",
+    "paragraphs": [
+      "• False Positive Rate on Authentic Images (FPR_auth): Evaluates the percentage of pristine pixels incorrectly flagged as tampered on authentic images:",
+      "SSIM evaluates luminance, contrast, and structural preservation between cover image $I$ and watermarked container $I_w$."
+    ]
+  },
+  {
+    "section": "12. Results and Comparative Model Evaluation",
+    "paragraphs": []
+  },
+  {
+    "section": "13. Robustness to Benign Operations",
+    "paragraphs": []
+  },
+  {
+    "section": "14. Attack Scenarios and End-to-End Validation",
+    "paragraphs": []
+  },
+  {
+    "section": "15. Cross-Dataset Generalization",
+    "paragraphs": []
+  },
+  {
+    "section": "16. Statistical Analysis",
+    "paragraphs": []
+  },
+  {
+    "section": "17. Security Discussion",
+    "paragraphs": [
+      "A rigorous forensic system must clearly articulate what it guarantees and what remains outside its theoretical security boundaries:"
+    ]
+  },
+  {
+    "section": "18. Limitations and Future Work",
+    "paragraphs": [
+      "In accordance with the review recommendations, we document the real-world operational limitations of the implemented system:"
+    ]
+  },
+  {
+    "section": "19. Conclusion",
+    "paragraphs": []
+  },
+  {
+    "section": "20. References",
+    "paragraphs": []
+  },
+  {
+    "section": "21. Appendices",
+    "paragraphs": []
+  }
+]

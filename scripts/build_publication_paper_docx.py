@@ -61,8 +61,9 @@ def set_table_borders(table, color="D3D3D3", sz="4", val="single"):
     )
     tblPr.append(borders)
 
-def build_paper(highlight_changes: bool = False, output_filename: str = "Final_Research_Paper.docx"):
+def build_paper(highlight_changes: bool = False, output_filename: str = "Final_Research_Paper.docx", prose_refiner = None):
     doc = docx.Document()
+    current_sec = ["Abstract"]
 
     # 1. Page Setup: Standard A4, 1-inch margins
     sections = doc.sections
@@ -115,6 +116,7 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
         run.font.color.rgb = RGBColor(0x59, 0x59, 0x59)
 
     def add_h1(text):
+        current_sec[0] = text
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(14)
         p.paragraph_format.space_after = Pt(5)
@@ -126,6 +128,7 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
         run.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
 
     def add_h2(text, is_new=False):
+        current_sec[0] = text
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(3)
@@ -139,6 +142,7 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
             run.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
     def add_h3(text, is_new=False):
+        current_sec[0] = text
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(7)
         p.paragraph_format.space_after = Pt(2)
@@ -152,6 +156,11 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
             run.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
     def add_p(text, is_new=False):
+        if prose_refiner is not None and len(text.split()) >= 25:
+            try:
+                text = prose_refiner(current_sec[0], text)
+            except Exception as e:
+                print(f"      [WARN] prose_refiner error: {e}")
         p = doc.add_paragraph()
         p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.space_after = Pt(6)

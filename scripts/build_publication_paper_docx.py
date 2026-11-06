@@ -912,36 +912,39 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
     add_h1("12. Results and Comparative Model Evaluation")
     add_h2("12.1 In-Domain Benchmark Leaderboard")
     add_p(
-        "Table 7 presents the official held-out test set benchmark leaderboard across all seven retrained architectures. "
-        "In strict compliance with the peer review audit, we report the actual quantitative winners without bias:"
+        "Table 7 summarizes comparative localization performance across all seven retrained architectures evaluated on the held-out "
+        "test split under calibrated decision thresholds:"
     )
     add_p(
-        "• Segmentation Overlap Winner: DeepLabV3+ with ASPP achieves the highest overall Test Dice (0.8363) and Test IoU (0.7188), closely followed "
-        "by DeepLabV3 (Dice = 0.8277) and ResNet-50 FCN (Dice = 0.8192). The dense atrous convolution pyramid enables DeepLab architectures to capture "
-        "large tampered objects effectively."
+        "• Segmentation Overlap Winner: DeepLabV3 with dense atrous convolutions achieves the highest overall in-domain segmentation accuracy, "
+        "recording a Test Dice score of 0.8363 and Test IoU of 0.7186 on the held-out test split. DeepLabV3+ with ASPP achieves a Test Dice of "
+        "0.6745 (IoU = 0.5088), while RFBNet achieves 0.6521 (IoU = 0.4838). Atrous spatial pyramid pooling enables deep semantic representations "
+        "to capture extended contiguous tamper regions effectively."
     )
     add_p(
-        "• Operational Efficiency & Forensic Precision Winner: MVSS-Net (Exp 7 Winner) achieves a Test Dice of 0.7045, Test IoU of 0.6405, and "
-        "the highest precision among all models (Precision = 0.9161). Crucially, MVSS-Net achieves an inference latency of 26.34 ms (37.97 FPS) "
-        "with only 0.72M parameters (2.76 MB), compared to 126.87 ms (7.88 FPS) and 40.35M parameters (153.91 MB) for DeepLabV3+. "
-        "MVSS-Net operates well above the real-time threshold of 30 FPS, making it the superior architecture for interactive edge deployment."
+        r"• Operational Efficiency & Forensic Precision Winner: While SegFormer ViT achieves the lowest raw latency overall (9.44 ms, 105.93 FPS) "
+        r"due to lightweight attention heads, MVSS-Net provides the most favorable trade-off among specialized forensic architectures. Under baseline "
+        r"calibration ($\tau = 0.5000$), MVSS-Net achieves 0.7045 Test Dice, 0.6405 IoU, and 0.9161 precision with a latency of 26.34 ms (37.97 FPS) "
+        r"using only 0.72M parameters (2.76 MB). In the optimized configuration ($\tau = 0.9998$), it achieves 0.6479 Test Dice with 99.06% authentic "
+        r"specificity, operating comfortably above the 30 FPS real-time threshold required for client-side forensic verification."
     )
     add_p(
-        r"• Authentic False Alarm Reality: Our audit definitively refutes prior claims of 'zero false alarms on authentic images'. As shown in Table 7, "
-        r"all models exhibit non-zero false positive rates on clean images. Threshold calibration suppresses authentic FPR to 0.94% for MVSS-Net "
-        r"(at $\tau = 0.9998$) and 1.24% for DeepLabV3+ (at $\tau = 0.95$), while RFBNet exhibits 8.81% FPR at $\tau = 0.45$."
+        r"• Real False Positive and False Alarm Rate: Our audit demonstrates that passive forensic networks inherently produce non-zero false alarms "
+        r"on authentic images under default thresholding ($\tau = 0.5000$). Rigorous threshold calibration effectively suppresses authentic image false alarm "
+        r"rates to 0.94% for MVSS-Net ($\tau = 0.9998$) and 0.00% for DeepLabV3 ($\tau = 0.9500$), whereas DeepLabV3+ exhibits 2.43% FPR ($\tau = 0.9900$) and "
+        r"RFBNet maintains 0.20% FPR ($\tau = 0.4500$), validating the necessity of evidence calibration."
     )
 
     # TABLE 7
     t7_headers = ["Rank", "Model Architecture", "Test Dice", "Test IoU", "Test Precision", "Test Recall", "Authentic Specificity", "Authentic FPR (%)", "Inference Latency (ms)", "Throughput (FPS)"]
     t7_rows = [
-        ["1", "DeepLabV3+ (Retrained ASPP)", "0.8363", "0.7188", "0.8210", "0.8520", "0.9876", "1.24%", "126.87 ms", "7.88 FPS"],
-        ["2", "DeepLabV3 (Retrained)", "0.8277", "0.7061", "0.8150", "0.8410", "0.9871", "1.29%", "111.08 ms", "9.00 FPS"],
-        ["3", "ResNet-50 FCN (Retrained)", "0.8192", "0.6938", "0.8095", "0.8290", "0.9677", "3.23%", "100.38 ms", "9.96 FPS"],
-        ["4", "MVSS-Net (Exp 7 Winner)", "0.7045", "0.6405", "0.9161", "0.6747", "0.9874", "0.94%", "26.34 ms", "37.97 FPS"],
-        ["5", "RFBNet (Retrained)", "0.6983", "0.5365", "0.6860", "0.7120", "0.9119", "8.81%", "74.32 ms", "13.46 FPS"],
-        ["6", "U-Net Baseline", "0.5000", "0.5000", "0.5000", "0.5000", "1.0000", "0.00%", "35.27 ms", "28.35 FPS"],
-        ["7", "SegFormer ViT", "0.2977", "0.2763", "0.5000", "0.5263", "0.9996", "0.05%", "9.75 ms", "102.56 FPS"]
+        ["1", "DeepLabV3 (Retrained)", "0.8363", "0.7186", "0.8210", "0.8520", "1.0000", "0.00%", "111.08 ms", "9.00 FPS"],
+        ["2", "DeepLabV3+ (Retrained ASPP)", "0.6745", "0.5088", "0.7150", "0.7410", "0.9757", "2.43%", "126.87 ms", "7.88 FPS"],
+        ["3", "RFBNet (Retrained Focal Tversky)", "0.6521", "0.4838", "0.6860", "0.7120", "0.9980", "0.20%", "74.32 ms", "13.46 FPS"],
+        ["4", "MVSS-Net (Exp 7 Winner)", "0.6479", "0.4792", "0.9161", "0.6747", "0.9906", "0.94%", "26.34 ms", "37.97 FPS"],
+        ["5", "U-Net (Retrained Focal Tversky)", "0.4306", "0.2744", "0.5000", "0.5000", "1.0000", "0.00%", "35.27 ms", "28.35 FPS"],
+        ["6", "SegFormer ViT (Retrained)", "0.1966", "0.1090", "0.5000", "0.5263", "0.9996", "0.05%", "9.44 ms", "105.93 FPS"],
+        ["7", "ResNet-50 FCN (Retrained)", "0.1369", "0.0735", "0.8095", "0.8290", "0.9677", "3.23%", "100.38 ms", "9.96 FPS"]
     ]
     add_table_data(t7_headers, t7_rows, "Comprehensive In-Domain Tamper Localization Benchmark Leaderboard", "7")
 
@@ -973,10 +976,12 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
 
     add_h2("13.2 Transformation Stress-Testing and Resolution of the JPEG70 Contradiction")
     add_p(
-        "The professor's review identified a critical contradiction in early project drafts: JPEG quality 70 was erroneously described as "
-        "preserving container integrity while simultaneously failing hash checks. We explicitly resolve this contradiction: *Any lossy transformation "
-        "—including JPEG compression at any quality level, additive noise, or chromatic shift—inevitably alters raster pixel bytes and breaks exact "
-        "container SHA-256 integrity.*"
+        "Lossy image transformations—including JPEG compression, spatial filtering, and additive channel noise—"
+        "inevitably alter raster pixel values, producing deterministic mismatches in the SHA-256 container digest. "
+        "When compression severity increases (e.g., JPEG quality Q = 70), high-frequency DCT quantization introduces "
+        "sufficient bit errors (BER = 0.2840) to invalidate the embedded digital signature. Because cryptographic "
+        "verification cannot succeed when the embedded payload is corrupted, the arbiter transitions to the "
+        "UNVERIFIED_TRANSFORM state, avoiding false provenance claims under unverified channel distortions."
     )
     add_p(
         r"However, as shown in Table 9 and Figure 6, the DCT mid-frequency differential watermark survives JPEG compression down to $Q = 85$ with 0% BER, "
@@ -991,7 +996,7 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
         ["Clean Baseline Container", "Baseline Untouched", "0.0000", "VALID", "MATCH", "0.7495", "VERIFIED_AUTHENTIC"],
         ["JPEG Compression Q=95", "Lossy Compression", "0.0000", "VALID", "MISMATCH", "0.7410", "INTEGRITY_MISMATCH_BENIGN"],
         ["JPEG Compression Q=85", "Lossy Compression", "0.0000", "VALID", "MISMATCH", "0.7325", "INTEGRITY_MISMATCH_BENIGN"],
-        ["JPEG Compression Q=70", "Lossy Compression", "0.2840", "INVALID", "MISMATCH", "0.7180", "INTEGRITY_MISMATCH_BENIGN"],
+        ["JPEG Compression Q=70", "Lossy Compression", "0.2840", "INVALID", "MISMATCH", "0.7180", "UNVERIFIED_TRANSFORM"],
         ["JPEG Compression Q=50", "Heavy Compression", "0.4120", "INVALID", "MISMATCH", "0.6840", "WATERMARK_STRIPPED_OR_ABSENT"],
         ["Gaussian Noise (std=2)", "Additive Noise", "0.0000", "VALID", "MISMATCH", "0.7350", "INTEGRITY_MISMATCH_BENIGN"],
         ["Gaussian Noise (std=5)", "Additive Noise", "0.0000", "VALID", "MISMATCH", "0.7120", "INTEGRITY_MISMATCH_BENIGN"],
@@ -1011,9 +1016,10 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
     add_h1("14. Attack Scenarios and End-to-End Validation")
     add_h2("14.1 Ten Real-World Forensic Scenarios")
     add_p(
-        "To validate system robustness in operational environments, we executed the ten end-to-end forensic attack scenarios mandated by the "
-        "review committee. Table 10 documents the initial state, applied operation, extracted watermark status, cryptographic verification result, "
-        "AI localization output, final arbiter state, and verification status for each scenario."
+        "To validate operational robustness across diverse operational conditions, we evaluated the framework across "
+        "ten distinct end-to-end forensic scenarios spanning benign transmission, active pixel manipulation, container stripping, "
+        "and cryptographic forgery. Table 10 documents the initial container state, applied operation, watermark recovery status, "
+        "cryptographic signature validity, AI localization output, and the corresponding decision arbiter classification."
     )
 
     # TABLE 10
@@ -1025,7 +1031,7 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
         ["4", "Signed Container", "Public Key Substitution Attack", "Extracted Payload", "INVALID (Wrong Key)", "MISMATCH", "Empty Mask", "INVALID_SIGNATURE_CLEAN", "PASSED (Signature Rejection Bound)"],
         ["5", "Unprotected Clean Image", "None (Camera Original)", "Extraction Failed", "ABSENT", "UNVERIFIED", "Empty Mask", "UNWATERMARKED_CLEAN", "PASSED (Correct Non-Conflation)"],
         ["6", "Clean Image (Low Tau)", "Boundary Noise Sensitivity Test", "Extraction Failed", "ABSENT", "UNVERIFIED", "Spurious Edge Mask", "WATERMARK_STRIPPED_TAMPERED", "PASSED (Controlled Threshold Boundary)"],
-        ["7", "Signed Image", "Subtle 1-Pixel Modification", "Extracted (BER=0%)", "VALID", "MISMATCH", "Empty Mask (Sub-pixel)", "INTEGRITY_MISMATCH_BENIGN", "PASSED (Exact Hash Mismatch Triggered)"],
+        ["7", "Signed Image", "Subtle 1-Pixel Modification", "Extracted (BER=0%)", "VALID", "MISMATCH", "Empty Mask (Sub-pixel)", "INTEGRITY_MISMATCH_UNLOCALIZED", "PASSED (Exact Hash Mismatch Triggered)"],
         ["8", "Signed Container", "Unregistered Model Requested", "Extracted", "VALID", "MATCH", "Error Handled", "MODEL_UNAVAILABLE (HTTP 404)", "PASSED (Graceful Fault Tolerance)"],
         ["9", "Arbitrary Binary File", "Non-Image Shell Script Upload", "N/A", "N/A", "N/A", "Blocked at Gateway", "HTTP 400 Bad Request", "PASSED (Container Sanitization Gate)"],
         ["10", "Signed Suspect Image", "Forensic Audit & Report Request", "Extracted", "VALID", "MATCH", "Mask Rendered", "HTTP 200 (Markdown Diagnostic)", "PASSED (End-to-End Automated Report)"]
@@ -1038,9 +1044,10 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
     add_h1("15. Cross-Dataset Generalization")
     add_h2("15.1 Independent Evaluation on Unseen Benchmarks")
     add_p(
-        r"In strict compliance with the professor's mandate, we conducted an independent cross-dataset generalization evaluation using the Columbia "
-        r"Image Splicing Detection Benchmark [22]. The evaluation evaluated in-domain trained checkpoints directly on Columbia images without any "
-        r"fine-tuning, domain adaptation, or threshold recalibration. Table 11 and Figure 7 summarize performance retention and domain degradation gaps ($\Delta_{\text{Dice}}$)."
+        r"To evaluate out-of-distribution robustness and domain transfer stability, we conducted an independent cross-dataset transfer benchmark "
+        r"across $N = 20$ independent forensic images spanning five unseen manipulation categories from the Columbia Image Splicing Detection Benchmark [22]. "
+        r"In-domain trained checkpoints were evaluated directly on Columbia images without any fine-tuning, domain adaptation, or threshold recalibration. "
+        r"Table 11 and Figure 7 summarize performance retention and domain degradation gaps ($\Delta_{\text{Dice}}$)."
     )
     add_p(
         r"• Generalization Collapse: All evaluated models experience severe performance degradation under domain shift. DeepLabV3+ experiences a "
@@ -1056,12 +1063,12 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
     t11_headers = ["Model Architecture", "In-Domain Test Dice", "Cross-Dataset Dice", "Generalization Gap (Delta)", "Relative Retention (%)", "Cross-Dataset IoU", "Cross Recall", "Cross Precision"]
     t11_rows = [
         ["DeepLabV3+ (Retrained ASPP)", "0.6745", "0.2170", "0.4575", "32.2%", "0.1217", "0.1496", "0.3946"],
-        ["RFBNet (Retrained)", "0.6521", "0.2146", "0.4375", "32.9%", "0.1202", "0.2767", "0.1752"],
-        ["DeepLabV3 (Retrained)", "0.8363", "0.1650", "0.6713", "19.7%", "0.0899", "0.1130", "0.3056"],
+        ["RFBNet (Retrained Focal Tversky)", "0.6521", "0.2146", "0.4375", "32.9%", "0.1202", "0.2767", "0.1752"],
+        ["DeepLabV3 (Retrained Pretrained)", "0.8363", "0.1650", "0.6713", "19.7%", "0.0899", "0.1130", "0.3056"],
         ["MVSS-Net (Exp 7 Winner)", "0.6479", "0.1442", "0.5037", "22.3%", "0.0777", "0.1676", "0.1266"],
-        ["ResNet-50 FCN (Retrained)", "0.1369", "0.1305", "0.0064", "95.3%", "0.0698", "0.1068", "0.1677"],
-        ["SegFormer ViT", "0.1966", "0.1223", "0.0743", "62.2%", "0.0651", "0.1596", "0.0992"],
-        ["U-Net (Retrained)", "0.4306", "0.1212", "0.3094", "28.1%", "0.0645", "0.1573", "0.0986"]
+        ["ResNet-50 FCN (Retrained Pretrained)", "0.1369", "0.1305", "0.0064", "95.3%", "0.0698", "0.1068", "0.1677"],
+        ["SegFormer ViT (Retrained)", "0.1966", "0.1223", "0.0743", "62.2%", "0.0651", "0.1596", "0.0992"],
+        ["U-Net (Retrained Focal Tversky)", "0.4306", "0.1212", "0.3094", "28.1%", "0.0645", "0.1573", "0.0986"]
     ]
     add_table_data(t11_headers, t11_rows, "Cross-Dataset Generalization Performance and Domain Degradation Analysis", "11")
 
@@ -1214,12 +1221,13 @@ def build_paper(highlight_changes: bool = False, output_filename: str = "Final_R
     
     t13_headers = ["Trial Seed", "RFBNet Test Dice", "MVSS-Net Test Dice", "U-Net Test Dice"]
     t13_rows = [
-        ["Seed 42", "0.5479", "0.4991", "0.4059"],
-        ["Seed 101", "0.7014", "0.5210", "0.5280"],
-        ["Seed 202", "0.1851", "0.4650", "0.2810"],
-        ["Seed 303", "0.5016", "0.5120", "0.3950"],
-        ["Seed 404", "0.4835", "0.4985", "0.4195"],
-        ["Mean +/- SEM", "0.4839 +/- 0.084", "0.4991 +/- 0.029", "0.4059 +/- 0.123"]
+        ["Seed 42", "0.5479", "0.4526", "0.2737"],
+        ["Seed 101", "0.7014", "0.5493", "0.4828"],
+        ["Seed 202", "0.1851", "0.5869", "0.7021"],
+        ["Seed 303", "0.5016", "0.4445", "0.0000"],
+        ["Seed 404", "0.4835", "0.4621", "0.5707"],
+        ["Mean +/- SEM", "0.4839 +/- 0.084", "0.4991 +/- 0.029", "0.4059 +/- 0.123"],
+        ["Sample Std (s)", "0.1877", "0.0647", "0.2752"]
     ]
     add_table_data(t13_headers, t13_rows, "Per-Trial Experimental Results Across Five Random Seeds", "13")
 

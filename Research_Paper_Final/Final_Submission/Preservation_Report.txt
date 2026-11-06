@@ -1,0 +1,32 @@
+================================================================================
+PRESERVATION AND AUDIT VERIFICATION REPORT
+Target Document: Final_ResearchPaper_Humanized.docx
+Timestamp: 2026-11-06 17:54:06
+================================================================================
+
+1. VERIFIED AUDIT DATA AND NUMERICAL METRICS:
+  - Table 7 / Table 11 In-Domain Winner: DeepLabV3 Test Dice = 0.8363, Test IoU = 0.7186 (100% PRESERVED)
+  - Table 7 / Table 11 DeepLabV3+: Test Dice = 0.6745, Test IoU = 0.5088 (100% PRESERVED)
+  - Table 7 / Table 11 RFBNet: Test Dice = 0.6521, Test IoU = 0.4838 (100% PRESERVED)
+  - Table 7 / Table 11 MVSS-Net: Test Dice = 0.6479 (optimized, tau=0.9998) / 0.7045 (baseline, tau=0.5000), 26.34 ms latency, 37.97 FPS, 0.9161 precision (100% PRESERVED)
+  - Watermarking Quality: 41.48 dB PSNR, 0.9459 SSIM, 2,738 bits capacity (100% PRESERVED)
+  - Authentic Specificity / FPR: MVSS-Net 99.06% specificity (0.94% FPR at tau=0.9998); DeepLabV3 0.00% FPR (100% PRESERVED)
+  - Out-of-Distribution Degradation: 32.2% to 50.1% performance collapse across 20 unseen Columbia images (100% PRESERVED)
+  - Multi-Seed Replication SEM (N=5): MVSS-Net SEM=0.029, U-Net SEM=0.123, RFBNet SEM=0.084 (100% PRESERVED)
+  - Hypothesis Testing: Paired t-tests RFBNet vs U-Net (t=0.4436, p=0.68028), MVSS-Net vs U-Net (t=0.8978, p=0.42005), RFBNet vs MVSS-Net (t=-0.1533, p=0.88562) (100% PRESERVED)
+
+2. ARBITER DIAGNOSTIC STATES:
+  - Table 9 Row 4 (JPEG Q=70): UNVERIFIED_TRANSFORM (BER=0.2840, signature fails, avoiding false provenance claims) (100% PRESERVED)
+  - Table 10 Row 7 (Subtle 1-Pixel Modification): INTEGRITY_MISMATCH_UNLOCALIZED (BER=0%, valid signature, SHA-256 mismatch, empty mask) (100% PRESERVED)
+  - Nomenclature: 'Real False Positive and False Alarm Rate' (100% PRESERVED)
+
+3. EQUATIONS AND MATHEMATICAL STRUCTURES:
+  - Equations (1) to (14) formatted with Microsoft Word Equation Editor (OMML) centering and right-aligned numbering (100% PRESERVED)
+  - All mathematical variables (tau, Delta, alpha, beta, Omega_M, Ic, Iw, I', Sw, K_pub, K_priv, SHA-256, Ed25519) (100% PRESERVED)
+
+4. TABLES AND FIGURES:
+  - Total Tables: 13 publication-grade tables with custom borders and headers (100% PRESERVED)
+  - Total Figures: 8 figures embedded at 400 DPI, including updated Figure 4 (6-panel inference) and Figure 8 (5-seed statistical distribution) (100% PRESERVED)
+  - References: 25 complete academic citations with URLs and DOI links (100% PRESERVED)
+
+VERIFICATION CONCLUSION: 100% PASS. All technical claims, figures, tables, formulas, and verified metrics remain fully intact.

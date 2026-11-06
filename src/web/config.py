@@ -42,10 +42,10 @@ ALLOWED_MIME_TYPES: Set[str] = {
 # Model and Checkpoint Configuration
 DEFAULT_MODEL_KEY: str = "mvss_net"
 DEFAULT_CHECKPOINT_PATH: Path = (
-    BASE_DIR / "experiments" / "checkpoints" / "exp7_optimized_tversky_rot90_tau9998" / "best.pt"
+    BASE_DIR / "experiments" / "checkpoints_retrained" / "mvss_net_retrained" / "best.pt"
 )
 FALLBACK_CHECKPOINT_PATH: Path = (
-    BASE_DIR / "benchmark_results" / "checkpoints" / "mvss_net" / "best.pt"
+    BASE_DIR / "experiments" / "checkpoints" / "exp7_optimized_tversky_rot90_tau9998" / "best.pt"
 )
 DEFAULT_THRESHOLD: float = 0.9998
 MIN_TAMPER_RATIO: float = 0.02  # 2% tamper area threshold to suppress noise floor

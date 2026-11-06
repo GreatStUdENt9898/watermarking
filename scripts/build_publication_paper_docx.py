@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 import docx
 from docx.shared import Inches, Pt, RGBColor
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_COLOR_INDEX
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_ALIGN_VERTICAL
 from docx.oxml import parse_xml
 from lxml import etree
@@ -61,7 +61,7 @@ def set_table_borders(table, color="D3D3D3", sz="4", val="single"):
     )
     tblPr.append(borders)
 
-def build_paper():
+def build_paper(highlight_changes: bool = False, output_filename: str = "Final_Research_Paper.docx"):
     doc = docx.Document()
 
     # 1. Page Setup: Standard A4, 1-inch margins
@@ -125,7 +125,7 @@ def build_paper():
         run.font.size = Pt(13.5)
         run.font.color.rgb = RGBColor(0x1F, 0x4E, 0x79)
 
-    def add_h2(text):
+    def add_h2(text, is_new=False):
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(10)
         p.paragraph_format.space_after = Pt(3)
@@ -135,8 +135,10 @@ def build_paper():
         run.font.name = 'Times New Roman'
         run.font.size = Pt(12)
         run.font.color.rgb = RGBColor(0x2E, 0x75, 0xB6)
+        if highlight_changes and is_new:
+            run.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
-    def add_h3(text):
+    def add_h3(text, is_new=False):
         p = doc.add_paragraph()
         p.paragraph_format.space_before = Pt(7)
         p.paragraph_format.space_after = Pt(2)
@@ -146,8 +148,10 @@ def build_paper():
         run.italic = True
         run.font.name = 'Times New Roman'
         run.font.size = Pt(11)
+        if highlight_changes and is_new:
+            run.font.highlight_color = WD_COLOR_INDEX.YELLOW
 
-    def add_p(text):
+    def add_p(text, is_new=False):
         p = doc.add_paragraph()
         p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.space_after = Pt(6)
@@ -162,6 +166,8 @@ def build_paper():
                         run = p.add_run(part)
                         run.font.name = 'Times New Roman'
                         run.font.size = Pt(11)
+                        if highlight_changes and is_new:
+                            run.font.highlight_color = WD_COLOR_INDEX.YELLOW
                 else:
                     if part:
                         try:
@@ -173,10 +179,14 @@ def build_paper():
                             run.italic = True
                             run.font.name = 'Times New Roman'
                             run.font.size = Pt(11)
+                            if highlight_changes and is_new:
+                                run.font.highlight_color = WD_COLOR_INDEX.YELLOW
         else:
             run = p.add_run(text)
             run.font.name = 'Times New Roman'
             run.font.size = Pt(11)
+            if highlight_changes and is_new:
+                run.font.highlight_color = WD_COLOR_INDEX.YELLOW
         return p
 
     def add_equation(eq_latex, eq_num):
@@ -1225,9 +1235,12 @@ def build_paper():
 
     # Save to both target directories
     for base in BASE_DIRS:
-        out_docx = base / "Final_Research_Paper.docx"
+        out_docx = base / output_filename
         doc.save(str(out_docx))
         print(f"Generated: {out_docx}")
 
 if __name__ == "__main__":
-    build_paper()
+    print("--> 1. Compiling Clean Manuscript...")
+    build_paper(highlight_changes=False, output_filename="Final_Research_Paper.docx")
+    print("--> 2. Compiling Highlighted Manuscript (Light Yellow Revision Highlights)...")
+    build_paper(highlight_changes=True, output_filename="Final_Research_Paper_Highlighted.docx")

@@ -45,6 +45,7 @@ CALIBRATED_THRESHOLDS: Dict[str, float] = {
 # Best available trained checkpoints prioritized
 CHECKPOINT_FALLBACKS: Dict[str, List[Path]] = {
     "mvss_net": [
+        Path("experiments/checkpoints_retrained/mvss_net_retrained/best.pt"),
         Path("experiments/checkpoints/exp7_optimized_tversky_rot90_tau9998/best.pt"),
         Path("benchmark_results/checkpoints/mvss_net/best.pt"),
         Path("experiments/checkpoints/exp0_baseline/best.pt"),

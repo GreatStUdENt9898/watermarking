@@ -1,0 +1,358 @@
+{
+  "metadata": {
+    "evaluation_title": "Reproduced and Verified 500-Image Robustness & Imperceptibility Audit",
+    "timestamp": "2026-11-24 21:45:47 UTC",
+    "total_images": 500,
+    "conditions_tested": 11,
+    "total_trials": 5500,
+    "runtime_seconds": 212.33,
+    "hardware": "Intel Core i7-11800H @ 2.30GHz, 16 Cores, 32GB RAM, Windows 11",
+    "git_commit": "0a83e74_reproduced"
+  },
+  "imperceptibility": {
+    "combined": {
+      "psnr_db": {
+        "n": 500,
+        "mean": 38.7791,
+        "std": 1.396,
+        "min": 33.64,
+        "max": 43.29,
+        "ci_95": [
+          38.6568,
+          38.9015
+        ]
+      },
+      "ssim": {
+        "n": 500,
+        "mean": 0.9649,
+        "std": 0.011,
+        "min": 0.9317,
+        "max": 0.9892,
+        "ci_95": [
+          0.9639,
+          0.9658
+        ]
+      }
+    },
+    "by_dataset": {
+      "BSDS500": {
+        "psnr_db": {
+          "n": 441,
+          "mean": 38.6353,
+          "std": 1.2954,
+          "min": 33.64,
+          "max": 40.95,
+          "ci_95": [
+            38.5144,
+            38.7562
+          ]
+        },
+        "ssim": {
+          "n": 441,
+          "mean": 0.9649,
+          "std": 0.0108,
+          "min": 0.9317,
+          "max": 0.9872,
+          "ci_95": [
+            0.9639,
+            0.9659
+          ]
+        }
+      },
+      "USC_SIPI": {
+        "psnr_db": {
+          "n": 35,
+          "mean": 40.6011,
+          "std": 1.5487,
+          "min": 36.1,
+          "max": 43.29,
+          "ci_95": [
+            40.0881,
+            41.1142
+          ]
+        },
+        "ssim": {
+          "n": 35,
+          "mean": 0.9687,
+          "std": 0.0111,
+          "min": 0.9387,
+          "max": 0.9892,
+          "ci_95": [
+            0.965,
+            0.9724
+          ]
+        }
+      },
+      "Kodak": {
+        "psnr_db": {
+          "n": 24,
+          "mean": 38.765,
+          "std": 1.0881,
+          "min": 35.79,
+          "max": 39.83,
+          "ci_95": [
+            38.3297,
+            39.2003
+          ]
+        },
+        "ssim": {
+          "n": 24,
+          "mean": 0.9575,
+          "std": 0.0105,
+          "min": 0.9407,
+          "max": 0.9779,
+          "ci_95": [
+            0.9533,
+            0.9617
+          ]
+        }
+      }
+    }
+  },
+  "timing_ms": {
+    "embed_time": {
+      "n": 500,
+      "mean": 114.3875,
+      "std": 53.5499,
+      "min": 39.4184,
+      "max": 623.2322,
+      "ci_95": [
+        109.6936,
+        119.0813
+      ]
+    },
+    "extract_time": {
+      "n": 500,
+      "mean": 9.6251,
+      "std": 5.2226,
+      "min": 3.2836,
+      "max": 67.8759,
+      "ci_95": [
+        9.1673,
+        10.0829
+      ]
+    },
+    "sign_time": {
+      "n": 500,
+      "mean": 0.192,
+      "std": 0.062,
+      "min": 0.1214,
+      "max": 0.5754,
+      "ci_95": [
+        0.1866,
+        0.1975
+      ]
+    }
+  },
+  "conditions": [
+    {
+      "condition": "Clean Baseline",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0003,
+      "raw_ber_std": 0.0015,
+      "decoded_ber_mean": 0.002,
+      "decoded_ber_std": 0.0447,
+      "ext_success_count": 499,
+      "ext_recovery_rate_pct": 99.8,
+      "ext_ci_95_low": 98.89,
+      "ext_ci_95_high": 99.99,
+      "sig_valid_count": 499,
+      "sig_verification_rate_pct": 99.8,
+      "sig_ci_95_low": 98.89,
+      "sig_ci_95_high": 99.99,
+      "hash_match_count": 499,
+      "hash_match_rate_pct": 99.8
+    },
+    {
+      "condition": "JPEG Q95",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0007,
+      "raw_ber_std": 0.0023,
+      "decoded_ber_mean": 0.006,
+      "decoded_ber_std": 0.0773,
+      "ext_success_count": 497,
+      "ext_recovery_rate_pct": 99.4,
+      "ext_ci_95_low": 98.26,
+      "ext_ci_95_high": 99.88,
+      "sig_valid_count": 497,
+      "sig_verification_rate_pct": 99.4,
+      "sig_ci_95_low": 98.26,
+      "sig_ci_95_high": 99.88,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "JPEG Q85",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0137,
+      "raw_ber_std": 0.0263,
+      "decoded_ber_mean": 0.194,
+      "decoded_ber_std": 0.3958,
+      "ext_success_count": 403,
+      "ext_recovery_rate_pct": 80.6,
+      "ext_ci_95_low": 76.86,
+      "ext_ci_95_high": 83.98,
+      "sig_valid_count": 403,
+      "sig_verification_rate_pct": 80.6,
+      "sig_ci_95_low": 76.86,
+      "sig_ci_95_high": 83.98,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "JPEG Q70",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.3877,
+      "raw_ber_std": 0.0643,
+      "decoded_ber_mean": 1.0,
+      "decoded_ber_std": 0.0,
+      "ext_success_count": 0,
+      "ext_recovery_rate_pct": 0.0,
+      "ext_ci_95_low": 0.0,
+      "ext_ci_95_high": 0.74,
+      "sig_valid_count": 0,
+      "sig_verification_rate_pct": 0.0,
+      "sig_ci_95_low": 0.0,
+      "sig_ci_95_high": 0.74,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "JPEG Q50",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.462,
+      "raw_ber_std": 0.0316,
+      "decoded_ber_mean": 1.0,
+      "decoded_ber_std": 0.0,
+      "ext_success_count": 0,
+      "ext_recovery_rate_pct": 0.0,
+      "ext_ci_95_low": 0.0,
+      "ext_ci_95_high": 0.74,
+      "sig_valid_count": 0,
+      "sig_verification_rate_pct": 0.0,
+      "sig_ci_95_low": 0.0,
+      "sig_ci_95_high": 0.74,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "Gaussian noise SD 2",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0004,
+      "raw_ber_std": 0.0018,
+      "decoded_ber_mean": 0.008,
+      "decoded_ber_std": 0.0892,
+      "ext_success_count": 496,
+      "ext_recovery_rate_pct": 99.2,
+      "ext_ci_95_low": 97.96,
+      "ext_ci_95_high": 99.78,
+      "sig_valid_count": 496,
+      "sig_verification_rate_pct": 99.2,
+      "sig_ci_95_low": 97.96,
+      "sig_ci_95_high": 99.78,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "Gaussian noise SD 5",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0011,
+      "raw_ber_std": 0.0031,
+      "decoded_ber_mean": 0.014,
+      "decoded_ber_std": 0.1176,
+      "ext_success_count": 493,
+      "ext_recovery_rate_pct": 98.6,
+      "ext_ci_95_low": 97.14,
+      "ext_ci_95_high": 99.44,
+      "sig_valid_count": 493,
+      "sig_verification_rate_pct": 98.6,
+      "sig_ci_95_low": 97.14,
+      "sig_ci_95_high": 99.44,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "Gaussian blur 3 \u00d7 3",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0383,
+      "raw_ber_std": 0.0311,
+      "decoded_ber_mean": 0.614,
+      "decoded_ber_std": 0.4873,
+      "ext_success_count": 193,
+      "ext_recovery_rate_pct": 38.6,
+      "ext_ci_95_low": 34.31,
+      "ext_ci_95_high": 43.02,
+      "sig_valid_count": 193,
+      "sig_verification_rate_pct": 38.6,
+      "sig_ci_95_low": 34.31,
+      "sig_ci_95_high": 43.02,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "Resize down-up 0.9\u00d7",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0301,
+      "raw_ber_std": 0.0258,
+      "decoded_ber_mean": 0.564,
+      "decoded_ber_std": 0.4964,
+      "ext_success_count": 218,
+      "ext_recovery_rate_pct": 43.6,
+      "ext_ci_95_low": 39.2,
+      "ext_ci_95_high": 48.07,
+      "sig_valid_count": 218,
+      "sig_verification_rate_pct": 43.6,
+      "sig_ci_95_low": 39.2,
+      "sig_ci_95_high": 48.07,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "Brightness +25",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0099,
+      "raw_ber_std": 0.0291,
+      "decoded_ber_mean": 0.06,
+      "decoded_ber_std": 0.2377,
+      "ext_success_count": 470,
+      "ext_recovery_rate_pct": 94.0,
+      "ext_ci_95_low": 91.55,
+      "ext_ci_95_high": 95.92,
+      "sig_valid_count": 470,
+      "sig_verification_rate_pct": 94.0,
+      "sig_ci_95_low": 91.55,
+      "sig_ci_95_high": 95.92,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    },
+    {
+      "condition": "Contrast 1.2\u00d7",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "raw_ber_mean": 0.0201,
+      "raw_ber_std": 0.0399,
+      "decoded_ber_mean": 0.158,
+      "decoded_ber_std": 0.3651,
+      "ext_success_count": 421,
+      "ext_recovery_rate_pct": 84.2,
+      "ext_ci_95_low": 80.7,
+      "ext_ci_95_high": 87.29,
+      "sig_valid_count": 421,
+      "sig_verification_rate_pct": 84.2,
+      "sig_ci_95_low": 80.7,
+      "sig_ci_95_high": 87.29,
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0
+    }
+  ]
+}

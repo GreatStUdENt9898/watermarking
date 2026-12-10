@@ -1,4 +1,0 @@
-Comparison Pair,Model A Mean (SEM),Model B Mean (SEM),Mean Difference,t-Statistic,Degrees of Freedom,Two-Tailed p-Value,Statistically Significant? (alpha=0.05)
-RFBNet vs. U-Net Baseline,0.4839 (0.084),0.4059 (0.123),+0.0780,0.4436,4,0.68028,"No (p >= 0.05, Null Not Rejected)"
-MVSS-Net vs. U-Net Baseline,0.4991 (0.029),0.4059 (0.123),+0.0932,0.8978,4,0.42005,"No (p >= 0.05, Null Not Rejected)"
-RFBNet vs. MVSS-Net,0.4839 (0.084),0.4991 (0.029),-0.0152,-0.1533,4,0.88562,"No (p >= 0.05, Null Not Rejected)"

@@ -1,7 +1,0 @@
-State Index,Diagnostic State Name,Signature Status,Watermark Status,Container Integrity,AI Localization Output,Forensic Interpretation & Action
-1,VERIFIED_AUTHENTIC,VALID (Ed25519 OK),EXTRACTED (BER=0%),MATCH (SHA-256 Valid),"CLEAN (Empty Mask, ||M||=0)",Provenance verified; bitstream untampered; AI confirms authentic.
-2,INTEGRITY_MISMATCH_BENIGN,VALID (Ed25519 OK),EXTRACTED (BER<=5%),MISMATCH (Lossy Re-encode),CLEAN (Empty Mask),Provenance verified; container re-encoded; no spatial forgery detected.
-3,AUTHENTICATED_TAMPERED,VALID (Ed25519 OK),EXTRACTED (BER<=5%),MISMATCH (Altered Bits),TAMPERED (Non-Empty Mask),"Provenance verified, but image maliciously tampered. Mask highlights spliced area."
-4,INVALID_SIGNATURE_CLEAN,INVALID (Wrong PK),EXTRACTED (Bit Errors),MISMATCH / MATCH,CLEAN / UNTESTED,Signature verification failed. Potential key substitution or corrupted payload.
-5,WATERMARK_STRIPPED_TAMPERED,ABSENT / CORRUPT,EXTRACTION_FAILED,MISMATCH,TAMPERED (Non-Empty Mask),No watermark present; passive AI detected clear splicing/copy-move forgery.
-6,UNWATERMARKED_CLEAN,ABSENT,EXTRACTION_FAILED,UNVERIFIED,CLEAN (Empty Mask),Image has no provenance metadata; no tampering detected. Treat as unverified media.

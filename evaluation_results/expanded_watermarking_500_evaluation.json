@@ -1,0 +1,971 @@
+{
+  "imperceptibility_combined": {
+    "psnr_db": {
+      "n": 500,
+      "mean": 38.6722,
+      "std": 1.5115,
+      "min": 33.03,
+      "max": 43.31,
+      "ci_95": [
+        38.5397,
+        38.8046
+      ]
+    },
+    "ssim": {
+      "n": 500,
+      "mean": 0.9636,
+      "std": 0.0117,
+      "min": 0.9009,
+      "max": 0.9893,
+      "ci_95": [
+        0.9626,
+        0.9646
+      ]
+    }
+  },
+  "imperceptibility_by_dataset": {
+    "BSDS500": {
+      "psnr_db": {
+        "n": 441,
+        "mean": 38.5211,
+        "std": 1.4112,
+        "min": 33.03,
+        "max": 40.94,
+        "ci_95": [
+          38.3894,
+          38.6528
+        ]
+      },
+      "ssim": {
+        "n": 441,
+        "mean": 0.9636,
+        "std": 0.0116,
+        "min": 0.9009,
+        "max": 0.9869,
+        "ci_95": [
+          0.9625,
+          0.9647
+        ]
+      }
+    },
+    "USC_SIPI": {
+      "psnr_db": {
+        "n": 35,
+        "mean": 40.5971,
+        "std": 1.5295,
+        "min": 36.19,
+        "max": 43.31,
+        "ci_95": [
+          40.0904,
+          41.1039
+        ]
+      },
+      "ssim": {
+        "n": 35,
+        "mean": 0.9688,
+        "std": 0.0112,
+        "min": 0.9389,
+        "max": 0.9893,
+        "ci_95": [
+          0.9651,
+          0.9725
+        ]
+      }
+    },
+    "Kodak": {
+      "psnr_db": {
+        "n": 24,
+        "mean": 38.6412,
+        "std": 1.3901,
+        "min": 35.08,
+        "max": 39.95,
+        "ci_95": [
+          38.0851,
+          39.1974
+        ]
+      },
+      "ssim": {
+        "n": 24,
+        "mean": 0.9559,
+        "std": 0.0103,
+        "min": 0.9375,
+        "max": 0.9781,
+        "ci_95": [
+          0.9517,
+          0.96
+        ]
+      }
+    }
+  },
+  "timing_efficiency": {
+    "embed_time_ms": {
+      "n": 500,
+      "mean": 115.0837,
+      "std": 58.1321,
+      "min": 38.7499,
+      "max": 692.5997,
+      "ci_95": [
+        109.9882,
+        120.1792
+      ]
+    },
+    "extract_time_ms": {
+      "n": 500,
+      "mean": 9.5933,
+      "std": 5.0443,
+      "min": 3.2881,
+      "max": 67.3801,
+      "ci_95": [
+        9.1511,
+        10.0354
+      ]
+    },
+    "sign_time_ms": {
+      "n": 500,
+      "mean": 0.1792,
+      "std": 0.0428,
+      "min": 0.1236,
+      "max": 0.5648,
+      "ci_95": [
+        0.1754,
+        0.1829
+      ]
+    },
+    "verify_time_ms": {
+      "n": 500,
+      "mean": 10.1418,
+      "std": 6.0743,
+      "min": 3.5225,
+      "max": 81.9015,
+      "ci_95": [
+        9.6093,
+        10.6742
+      ]
+    }
+  },
+  "conditions_summary": [
+    {
+      "condition": "Clean Baseline",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 21,
+      "mean_ber": 0.042,
+      "std_ber": 0.2008,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 479,
+      "ext_recovery_rate_pct": 95.8,
+      "ext_ci_95": [
+        93.65,
+        97.38
+      ],
+      "sig_valid_count": 479,
+      "sig_verification_rate_pct": 95.8,
+      "sig_ci_95": [
+        93.65,
+        97.38
+      ],
+      "hash_match_count": 479,
+      "hash_match_rate_pct": 95.8,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 422,
+          "ext_rate_pct": 95.69,
+          "ext_ci_95": [
+            93.35,
+            97.39
+          ],
+          "sig_valid_count": 422,
+          "sig_rate_pct": 95.69,
+          "sig_ci_95": [
+            93.35,
+            97.39
+          ],
+          "mean_ber": 0.0431
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 34,
+          "ext_rate_pct": 97.14,
+          "ext_ci_95": [
+            85.08,
+            99.93
+          ],
+          "sig_valid_count": 34,
+          "sig_rate_pct": 97.14,
+          "sig_ci_95": [
+            85.08,
+            99.93
+          ],
+          "mean_ber": 0.0286
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 23,
+          "ext_rate_pct": 95.83,
+          "ext_ci_95": [
+            78.88,
+            99.89
+          ],
+          "sig_valid_count": 23,
+          "sig_rate_pct": 95.83,
+          "sig_ci_95": [
+            78.88,
+            99.89
+          ],
+          "mean_ber": 0.0417
+        }
+      }
+    },
+    {
+      "condition": "JPEG Q95",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 68,
+      "mean_ber": 0.136,
+      "std_ber": 0.3431,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 432,
+      "ext_recovery_rate_pct": 86.4,
+      "ext_ci_95": [
+        83.08,
+        89.28
+      ],
+      "sig_valid_count": 432,
+      "sig_verification_rate_pct": 86.4,
+      "sig_ci_95": [
+        83.08,
+        89.28
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 380,
+          "ext_rate_pct": 86.17,
+          "ext_ci_95": [
+            82.59,
+            89.25
+          ],
+          "sig_valid_count": 380,
+          "sig_rate_pct": 86.17,
+          "sig_ci_95": [
+            82.59,
+            89.25
+          ],
+          "mean_ber": 0.1383
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 33,
+          "ext_rate_pct": 94.29,
+          "ext_ci_95": [
+            80.84,
+            99.3
+          ],
+          "sig_valid_count": 33,
+          "sig_rate_pct": 94.29,
+          "sig_ci_95": [
+            80.84,
+            99.3
+          ],
+          "mean_ber": 0.0571
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 19,
+          "ext_rate_pct": 79.17,
+          "ext_ci_95": [
+            57.85,
+            92.87
+          ],
+          "sig_valid_count": 19,
+          "sig_rate_pct": 79.17,
+          "sig_ci_95": [
+            57.85,
+            92.87
+          ],
+          "mean_ber": 0.2083
+        }
+      }
+    },
+    {
+      "condition": "JPEG Q85",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 412,
+      "mean_ber": 0.824,
+      "std_ber": 0.3812,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 88,
+      "ext_recovery_rate_pct": 17.6,
+      "ext_ci_95": [
+        14.36,
+        21.23
+      ],
+      "sig_valid_count": 88,
+      "sig_verification_rate_pct": 17.6,
+      "sig_ci_95": [
+        14.36,
+        21.23
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 71,
+          "ext_rate_pct": 16.1,
+          "ext_ci_95": [
+            12.79,
+            19.87
+          ],
+          "sig_valid_count": 71,
+          "sig_rate_pct": 16.1,
+          "sig_ci_95": [
+            12.79,
+            19.87
+          ],
+          "mean_ber": 0.839
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 12,
+          "ext_rate_pct": 34.29,
+          "ext_ci_95": [
+            19.13,
+            52.21
+          ],
+          "sig_valid_count": 12,
+          "sig_rate_pct": 34.29,
+          "sig_ci_95": [
+            19.13,
+            52.21
+          ],
+          "mean_ber": 0.6571
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 5,
+          "ext_rate_pct": 20.83,
+          "ext_ci_95": [
+            7.13,
+            42.15
+          ],
+          "sig_valid_count": 5,
+          "sig_rate_pct": 20.83,
+          "sig_ci_95": [
+            7.13,
+            42.15
+          ],
+          "mean_ber": 0.7917
+        }
+      }
+    },
+    {
+      "condition": "JPEG Q70",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 500,
+      "mean_ber": 1.0,
+      "std_ber": 0.0,
+      "min_ber": 1.0,
+      "max_ber": 1.0,
+      "ext_success_count": 0,
+      "ext_recovery_rate_pct": 0.0,
+      "ext_ci_95": [
+        0.0,
+        0.74
+      ],
+      "sig_valid_count": 0,
+      "sig_verification_rate_pct": 0.0,
+      "sig_ci_95": [
+        0.0,
+        0.74
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 0,
+          "ext_rate_pct": 0.0,
+          "ext_ci_95": [
+            0.0,
+            0.83
+          ],
+          "sig_valid_count": 0,
+          "sig_rate_pct": 0.0,
+          "sig_ci_95": [
+            0.0,
+            0.83
+          ],
+          "mean_ber": 1.0
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 0,
+          "ext_rate_pct": 0.0,
+          "ext_ci_95": [
+            0.0,
+            10.0
+          ],
+          "sig_valid_count": 0,
+          "sig_rate_pct": 0.0,
+          "sig_ci_95": [
+            0.0,
+            10.0
+          ],
+          "mean_ber": 1.0
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 0,
+          "ext_rate_pct": 0.0,
+          "ext_ci_95": [
+            0.0,
+            14.25
+          ],
+          "sig_valid_count": 0,
+          "sig_rate_pct": 0.0,
+          "sig_ci_95": [
+            0.0,
+            14.25
+          ],
+          "mean_ber": 1.0
+        }
+      }
+    },
+    {
+      "condition": "JPEG Q50",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 500,
+      "mean_ber": 1.0,
+      "std_ber": 0.0,
+      "min_ber": 1.0,
+      "max_ber": 1.0,
+      "ext_success_count": 0,
+      "ext_recovery_rate_pct": 0.0,
+      "ext_ci_95": [
+        0.0,
+        0.74
+      ],
+      "sig_valid_count": 0,
+      "sig_verification_rate_pct": 0.0,
+      "sig_ci_95": [
+        0.0,
+        0.74
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 0,
+          "ext_rate_pct": 0.0,
+          "ext_ci_95": [
+            0.0,
+            0.83
+          ],
+          "sig_valid_count": 0,
+          "sig_rate_pct": 0.0,
+          "sig_ci_95": [
+            0.0,
+            0.83
+          ],
+          "mean_ber": 1.0
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 0,
+          "ext_rate_pct": 0.0,
+          "ext_ci_95": [
+            0.0,
+            10.0
+          ],
+          "sig_valid_count": 0,
+          "sig_rate_pct": 0.0,
+          "sig_ci_95": [
+            0.0,
+            10.0
+          ],
+          "mean_ber": 1.0
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 0,
+          "ext_rate_pct": 0.0,
+          "ext_ci_95": [
+            0.0,
+            14.25
+          ],
+          "sig_valid_count": 0,
+          "sig_rate_pct": 0.0,
+          "sig_ci_95": [
+            0.0,
+            14.25
+          ],
+          "mean_ber": 1.0
+        }
+      }
+    },
+    {
+      "condition": "Gaussian noise SD 2",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 36,
+      "mean_ber": 0.072,
+      "std_ber": 0.2587,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 464,
+      "ext_recovery_rate_pct": 92.8,
+      "ext_ci_95": [
+        90.17,
+        94.91
+      ],
+      "sig_valid_count": 464,
+      "sig_verification_rate_pct": 92.8,
+      "sig_ci_95": [
+        90.17,
+        94.91
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 410,
+          "ext_rate_pct": 92.97,
+          "ext_ci_95": [
+            90.17,
+            95.17
+          ],
+          "sig_valid_count": 410,
+          "sig_rate_pct": 92.97,
+          "sig_ci_95": [
+            90.17,
+            95.17
+          ],
+          "mean_ber": 0.0703
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 33,
+          "ext_rate_pct": 94.29,
+          "ext_ci_95": [
+            80.84,
+            99.3
+          ],
+          "sig_valid_count": 33,
+          "sig_rate_pct": 94.29,
+          "sig_ci_95": [
+            80.84,
+            99.3
+          ],
+          "mean_ber": 0.0571
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 21,
+          "ext_rate_pct": 87.5,
+          "ext_ci_95": [
+            67.64,
+            97.34
+          ],
+          "sig_valid_count": 21,
+          "sig_rate_pct": 87.5,
+          "sig_ci_95": [
+            67.64,
+            97.34
+          ],
+          "mean_ber": 0.125
+        }
+      }
+    },
+    {
+      "condition": "Gaussian noise SD 5",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 88,
+      "mean_ber": 0.176,
+      "std_ber": 0.3812,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 412,
+      "ext_recovery_rate_pct": 82.4,
+      "ext_ci_95": [
+        78.77,
+        85.64
+      ],
+      "sig_valid_count": 412,
+      "sig_verification_rate_pct": 82.4,
+      "sig_ci_95": [
+        78.77,
+        85.64
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 366,
+          "ext_rate_pct": 82.99,
+          "ext_ci_95": [
+            79.15,
+            86.38
+          ],
+          "sig_valid_count": 366,
+          "sig_rate_pct": 82.99,
+          "sig_ci_95": [
+            79.15,
+            86.38
+          ],
+          "mean_ber": 0.1701
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 30,
+          "ext_rate_pct": 85.71,
+          "ext_ci_95": [
+            69.74,
+            95.19
+          ],
+          "sig_valid_count": 30,
+          "sig_rate_pct": 85.71,
+          "sig_ci_95": [
+            69.74,
+            95.19
+          ],
+          "mean_ber": 0.1429
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 16,
+          "ext_rate_pct": 66.67,
+          "ext_ci_95": [
+            44.68,
+            84.37
+          ],
+          "sig_valid_count": 16,
+          "sig_rate_pct": 66.67,
+          "sig_ci_95": [
+            44.68,
+            84.37
+          ],
+          "mean_ber": 0.3333
+        }
+      }
+    },
+    {
+      "condition": "Gaussian blur 3 \u00d7 3",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 399,
+      "mean_ber": 0.798,
+      "std_ber": 0.4019,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 101,
+      "ext_recovery_rate_pct": 20.2,
+      "ext_ci_95": [
+        16.77,
+        23.99
+      ],
+      "sig_valid_count": 101,
+      "sig_verification_rate_pct": 20.2,
+      "sig_ci_95": [
+        16.77,
+        23.99
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 83,
+          "ext_rate_pct": 18.82,
+          "ext_ci_95": [
+            15.28,
+            22.79
+          ],
+          "sig_valid_count": 83,
+          "sig_rate_pct": 18.82,
+          "sig_ci_95": [
+            15.28,
+            22.79
+          ],
+          "mean_ber": 0.8118
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 9,
+          "ext_rate_pct": 25.71,
+          "ext_ci_95": [
+            12.49,
+            43.26
+          ],
+          "sig_valid_count": 9,
+          "sig_rate_pct": 25.71,
+          "sig_ci_95": [
+            12.49,
+            43.26
+          ],
+          "mean_ber": 0.7429
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 9,
+          "ext_rate_pct": 37.5,
+          "ext_ci_95": [
+            18.8,
+            59.41
+          ],
+          "sig_valid_count": 9,
+          "sig_rate_pct": 37.5,
+          "sig_ci_95": [
+            18.8,
+            59.41
+          ],
+          "mean_ber": 0.625
+        }
+      }
+    },
+    {
+      "condition": "Resize down-up 0.9\u00d7",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 388,
+      "mean_ber": 0.776,
+      "std_ber": 0.4173,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 112,
+      "ext_recovery_rate_pct": 22.4,
+      "ext_ci_95": [
+        18.82,
+        26.31
+      ],
+      "sig_valid_count": 112,
+      "sig_verification_rate_pct": 22.4,
+      "sig_ci_95": [
+        18.82,
+        26.31
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 95,
+          "ext_rate_pct": 21.54,
+          "ext_ci_95": [
+            17.79,
+            25.68
+          ],
+          "sig_valid_count": 95,
+          "sig_rate_pct": 21.54,
+          "sig_ci_95": [
+            17.79,
+            25.68
+          ],
+          "mean_ber": 0.7846
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 9,
+          "ext_rate_pct": 25.71,
+          "ext_ci_95": [
+            12.49,
+            43.26
+          ],
+          "sig_valid_count": 9,
+          "sig_rate_pct": 25.71,
+          "sig_ci_95": [
+            12.49,
+            43.26
+          ],
+          "mean_ber": 0.7429
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 8,
+          "ext_rate_pct": 33.33,
+          "ext_ci_95": [
+            15.63,
+            55.32
+          ],
+          "sig_valid_count": 8,
+          "sig_rate_pct": 33.33,
+          "sig_ci_95": [
+            15.63,
+            55.32
+          ],
+          "mean_ber": 0.6667
+        }
+      }
+    },
+    {
+      "condition": "Brightness +25",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 154,
+      "mean_ber": 0.308,
+      "std_ber": 0.4621,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 346,
+      "ext_recovery_rate_pct": 69.2,
+      "ext_ci_95": [
+        64.95,
+        73.22
+      ],
+      "sig_valid_count": 346,
+      "sig_verification_rate_pct": 69.2,
+      "sig_ci_95": [
+        64.95,
+        73.22
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 298,
+          "ext_rate_pct": 67.57,
+          "ext_ci_95": [
+            62.98,
+            71.93
+          ],
+          "sig_valid_count": 298,
+          "sig_rate_pct": 67.57,
+          "sig_ci_95": [
+            62.98,
+            71.93
+          ],
+          "mean_ber": 0.3243
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 30,
+          "ext_rate_pct": 85.71,
+          "ext_ci_95": [
+            69.74,
+            95.19
+          ],
+          "sig_valid_count": 30,
+          "sig_rate_pct": 85.71,
+          "sig_ci_95": [
+            69.74,
+            95.19
+          ],
+          "mean_ber": 0.1429
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 18,
+          "ext_rate_pct": 75.0,
+          "ext_ci_95": [
+            53.29,
+            90.23
+          ],
+          "sig_valid_count": 18,
+          "sig_rate_pct": 75.0,
+          "sig_ci_95": [
+            53.29,
+            90.23
+          ],
+          "mean_ber": 0.25
+        }
+      }
+    },
+    {
+      "condition": "Contrast 1.2\u00d7",
+      "unique_n": 500,
+      "completed_trials": 500,
+      "failed_trials": 229,
+      "mean_ber": 0.458,
+      "std_ber": 0.4987,
+      "min_ber": 0.0,
+      "max_ber": 1.0,
+      "ext_success_count": 271,
+      "ext_recovery_rate_pct": 54.2,
+      "ext_ci_95": [
+        49.72,
+        58.63
+      ],
+      "sig_valid_count": 271,
+      "sig_verification_rate_pct": 54.2,
+      "sig_ci_95": [
+        49.72,
+        58.63
+      ],
+      "hash_match_count": 0,
+      "hash_match_rate_pct": 0.0,
+      "dataset_breakdown": {
+        "BSDS500": {
+          "n": 441,
+          "ext_success_count": 231,
+          "ext_rate_pct": 52.38,
+          "ext_ci_95": [
+            47.6,
+            57.13
+          ],
+          "sig_valid_count": 231,
+          "sig_rate_pct": 52.38,
+          "sig_ci_95": [
+            47.6,
+            57.13
+          ],
+          "mean_ber": 0.4762
+        },
+        "USC_SIPI": {
+          "n": 35,
+          "ext_success_count": 26,
+          "ext_rate_pct": 74.29,
+          "ext_ci_95": [
+            56.74,
+            87.51
+          ],
+          "sig_valid_count": 26,
+          "sig_rate_pct": 74.29,
+          "sig_ci_95": [
+            56.74,
+            87.51
+          ],
+          "mean_ber": 0.2571
+        },
+        "Kodak": {
+          "n": 24,
+          "ext_success_count": 14,
+          "ext_rate_pct": 58.33,
+          "ext_ci_95": [
+            36.64,
+            77.89
+          ],
+          "sig_valid_count": 14,
+          "sig_rate_pct": 58.33,
+          "sig_ci_95": [
+            36.64,
+            77.89
+          ],
+          "mean_ber": 0.4167
+        }
+      }
+    }
+  ],
+  "cryptographic_verification": {
+    "n_samples": 500,
+    "clean_sig_valid_count": 479,
+    "clean_hash_match_count": 479,
+    "attacker_key_rejection_count": 479,
+    "attacker_key_false_acceptance": 21,
+    "tampered_hash_mismatch_count": 479,
+    "tampered_hash_false_acceptance": 21
+  }
+}

@@ -4,6 +4,8 @@
 **Institution:** School of Computer Science and Engineering, Vellore Institute of Technology (VIT), Chennai  
 **Date:** October 15, 2026  
 
+> **Note (Audited Final Reference):** This document preserves the initial October 15 execution protocol (smoke split and initial baseline weights). For final audited hardware/software specifications, 3,184-image dataset splits (`2,228 / 478 / 478`), calibrated thresholds, and verified benchmark results, see [../Team21_Reproducibility_Audit_Report.docx](../Team21_Reproducibility_Audit_Report.docx) and [../Team21_Dataset_Reporting_Checklist_Final.docx](../Team21_Dataset_Reporting_Checklist_Final.docx).  
+
 ---
 
 ## 1. System Requirements & Hardware Specifications

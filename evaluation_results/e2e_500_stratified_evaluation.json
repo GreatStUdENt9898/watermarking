@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "total_unique_images": 500,
+    "total_trials": 500,
+    "stratification": {
+      "VERIFIED_AUTHENTIC": 100,
+      "TAMPERED_LOCALIZED": 100,
+      "UNSIGNED_TAMPERED": 75,
+      "INVALID_CREDENTIALS": 75,
+      "UNPROTECTED_CLEAN": 75,
+      "INTEGRITY_DEGRADED": 75
+    },
+    "accuracy": 0.998,
+    "elapsed_seconds": 119.13
+  },
+  "confusion_matrix": {
+    "VERIFIED_AUTHENTIC": {
+      "VERIFIED_AUTHENTIC": 100,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0,
+      "INCONCLUSIVE": 0
+    },
+    "INVALID_CREDENTIALS": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 75,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0,
+      "INCONCLUSIVE": 0
+    },
+    "INTEGRITY_DEGRADED": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 74,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0,
+      "INCONCLUSIVE": 1
+    },
+    "TAMPERED_LOCALIZED": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 100,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0,
+      "INCONCLUSIVE": 0
+    },
+    "UNSIGNED_TAMPERED": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 75,
+      "UNPROTECTED_CLEAN": 0,
+      "INCONCLUSIVE": 0
+    },
+    "UNPROTECTED_CLEAN": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 75,
+      "INCONCLUSIVE": 0
+    }
+  },
+  "sample_results_summary": [
+    {
+      "state": "VERIFIED_AUTHENTIC",
+      "count": 100,
+      "passed": 100
+    },
+    {
+      "state": "TAMPERED_LOCALIZED",
+      "count": 100,
+      "passed": 100
+    },
+    {
+      "state": "UNSIGNED_TAMPERED",
+      "count": 75,
+      "passed": 75
+    },
+    {
+      "state": "INVALID_CREDENTIALS",
+      "count": 75,
+      "passed": 75
+    },
+    {
+      "state": "UNPROTECTED_CLEAN",
+      "count": 75,
+      "passed": 75
+    },
+    {
+      "state": "INTEGRITY_DEGRADED",
+      "count": 75,
+      "passed": 74
+    }
+  ]
+}

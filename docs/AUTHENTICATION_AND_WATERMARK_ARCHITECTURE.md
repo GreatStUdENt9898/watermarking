@@ -4,7 +4,7 @@
 **Author / Researcher:** Abhay Gupta (Reg. No: 23BCI0101)  
 **Institution:** School of Computer Science and Engineering (SCOPE), Vellore Institute of Technology (VIT)  
 **Document Type:** Technical Architecture Specification & Security Analysis  
-**Status:** Implemented & Empirically Validated  
+**Status:** Historical Architecture Reference (Single-image smoke benchmark below; see [../Team21_Dataset_Reporting_Checklist_Final.docx](../Team21_Dataset_Reporting_Checklist_Final.docx) and [../Research_Paper_Final/cas-sc-template.pdf](../Research_Paper_Final/cas-sc-template.pdf) for final 500-image audited watermarking results: `38.7791 ± 1.3960 dB` PSNR, `0.9648` SSIM, `397/500` JPEG Q85 recovery)  
 **Date:** October 2026  
 
 ---
@@ -176,7 +176,7 @@ Attacker Hierarchy:
 
 ## 6. Empirical Benchmark Results
 
-Measured using [`src/security/watermark/benchmarking.py`](file:///c:/Users/Abhay/OneDrive/Desktop/watermarking/src/security/watermark/benchmarking.py) on authentic reference image `data/raw/synthetic_smoke/images/auth_001.png`:
+Measured using [`src/security/watermark/benchmarking.py`](../src/security/watermark/benchmarking.py) on authentic reference image `data/raw/synthetic_smoke/images/auth_001.png`:
 
 ### 6.1 Visual Imperceptibility & Efficiency
 | Algorithm | Domain | PSNR (dB) | SSIM | Capacity (bits) | Embedding Time | Extraction Time |

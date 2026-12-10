@@ -1,7 +1,0 @@
-Audit Verification Check,Train vs. Val Overlap,Train vs. Test Overlap,Val vs. Test Overlap,Required Standard,Audit Result Status
-Exact Duplicate Images (SHA-256),0 duplicates (0.0%),0 duplicates (0.0%),0 duplicates (0.0%),0 Duplicates,PASSED (Zero Duplicate Leakage)
-Shared Source Image Scene IDs,0 shared scenes,0 shared scenes,0 shared scenes,Disjoint Groups,PASSED (Group Disjointness Verified)
-Perceptual Hash Near-Duplicates (dHash <= 4),0 matching hashes,0 matching hashes,0 matching hashes,0 Matches,PASSED (Perceptual Separation Confirmed)
-Original / Manipulated Derivative Overlap,0 cross-split pairs,0 cross-split pairs,0 cross-split pairs,Same-Split Isolation,PASSED (Derivatives Isolated in Same Partition)
-Shared Donor Images in Splicing,0 donor leaks,0 donor leaks,0 donor leaks,Disjoint Donors,PASSED (Donor Trees Strictly Partitioned)
-Augmented Image Cross-Pollination,0 augmented leaks,0 augmented leaks,0 augmented leaks,Zero Cross-Pollination,PASSED (Online Augmentation Confined)

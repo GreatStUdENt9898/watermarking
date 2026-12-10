@@ -16,6 +16,7 @@ kaggle.json
 
 # Datasets and checkpoints (large binary files)
 data/raw/
+data/standard_datasets/
 checkpoints/
 benchmark_results/checkpoints/
 experiments/checkpoints/

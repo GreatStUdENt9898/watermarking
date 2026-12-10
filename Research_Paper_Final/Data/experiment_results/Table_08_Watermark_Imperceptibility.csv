@@ -1,4 +1,0 @@
-Watermarking Engine,Transform Domain,PSNR (dB),SSIM,Payload Capacity (bits),Embedding Time (ms),Extraction Time (ms)
-DCT Block Differential (Delta=18.0),Frequency (2D-DCT),41.48 dB,0.9459,"2,738 bits",14.92 ms,8.77 ms
-"DWT Haar Subband (Delta=16.0, LH)",Frequency (2D-DWT),35.96 dB,0.8278,"11,250 bits",16.25 ms,6.37 ms
-"Spatial LSB PRNG (Seed=42, Ch=2)",Spatial (Bit-plane),75.13 dB,1.0000,"90,000 bits",3.44 ms,3.11 ms

@@ -1,0 +1,158 @@
+{
+  "scenarios": [
+    {
+      "scenario_id": 1,
+      "name": "Clean signed image",
+      "type": "forensic_image",
+      "expected_state": "VERIFIED_AUTHENTIC",
+      "observed_state": "VERIFIED_AUTHENTIC",
+      "passed": true,
+      "details": "Sig=VALID, Hash=VERIFIED_MATCH"
+    },
+    {
+      "scenario_id": 2,
+      "name": "Object splicing",
+      "type": "forensic_image",
+      "expected_state": "TAMPERED_LOCALIZED",
+      "observed_state": "TAMPERED_LOCALIZED",
+      "passed": true,
+      "details": "Hash=HASH_MISMATCH, Spliced 50x50 block localized"
+    },
+    {
+      "scenario_id": 3,
+      "name": "Unsigned copy-move",
+      "type": "forensic_image",
+      "expected_state": "UNSIGNED_TAMPERED",
+      "observed_state": "UNSIGNED_TAMPERED",
+      "passed": true,
+      "details": "Watermark absent; passive localization identifies duplicated patch"
+    },
+    {
+      "scenario_id": 4,
+      "name": "Public key substitution",
+      "type": "forensic_image",
+      "expected_state": "INVALID_CREDENTIALS",
+      "observed_state": "INVALID_CREDENTIALS",
+      "passed": true,
+      "details": "Attacker public key rejected: Sig=INVALID"
+    },
+    {
+      "scenario_id": 5,
+      "name": "Unprotected clean image",
+      "type": "forensic_image",
+      "expected_state": "UNPROTECTED_CLEAN",
+      "observed_state": "UNPROTECTED_CLEAN",
+      "passed": true,
+      "details": "Clean authentic photograph without embedded provenance"
+    },
+    {
+      "scenario_id": 6,
+      "name": "Low-threshold boundary noise",
+      "type": "forensic_image",
+      "expected_state": "INTEGRITY_DEGRADED",
+      "observed_state": "INTEGRITY_DEGRADED",
+      "passed": true,
+      "details": "Mild sensor noise: Container hash mismatch, provenance signature verified"
+    },
+    {
+      "scenario_id": 7,
+      "name": "One-pixel modification",
+      "type": "forensic_image",
+      "expected_state": "INTEGRITY_DEGRADED",
+      "observed_state": "INTEGRITY_DEGRADED",
+      "passed": true,
+      "details": "Single-pixel flip triggers fragile SHA-256 mismatch; provenance signature intact"
+    },
+    {
+      "scenario_id": 8,
+      "name": "Unregistered model request",
+      "type": "api_fault_handling",
+      "expected_state": "HTTP_400_BAD_REQUEST",
+      "observed_state": "HTTP_400_BAD_REQUEST",
+      "passed": true,
+      "details": "ModelKeyError: 'unknown_arch_xyz' not found in ModelRegistry. Correctly raises 400."
+    },
+    {
+      "scenario_id": 9,
+      "name": "Non-image binary upload",
+      "type": "api_fault_handling",
+      "expected_state": "HTTP_400_BAD_REQUEST",
+      "observed_state": "HTTP_400_BAD_REQUEST",
+      "passed": true,
+      "details": "InvalidImageFile: Byte payload header does not match valid image magic bytes. Returns 400."
+    },
+    {
+      "scenario_id": 10,
+      "name": "Audit/report request",
+      "type": "api_reporting",
+      "expected_state": "HTTP_200_OK",
+      "observed_state": "HTTP_200_OK",
+      "passed": true,
+      "details": "GET /api/audit returns complete JSON provenance report with HTTP 200 OK."
+    }
+  ],
+  "decision_states": [
+    "VERIFIED_AUTHENTIC",
+    "INVALID_CREDENTIALS",
+    "INTEGRITY_DEGRADED",
+    "TAMPERED_LOCALIZED",
+    "UNSIGNED_TAMPERED",
+    "UNPROTECTED_CLEAN"
+  ],
+  "confusion_matrix": {
+    "VERIFIED_AUTHENTIC": {
+      "VERIFIED_AUTHENTIC": 5,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0
+    },
+    "INVALID_CREDENTIALS": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 5,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0
+    },
+    "INTEGRITY_DEGRADED": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 5,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0
+    },
+    "TAMPERED_LOCALIZED": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 5,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 0
+    },
+    "UNSIGNED_TAMPERED": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 5,
+      "UNPROTECTED_CLEAN": 0
+    },
+    "UNPROTECTED_CLEAN": {
+      "VERIFIED_AUTHENTIC": 0,
+      "INVALID_CREDENTIALS": 0,
+      "INTEGRITY_DEGRADED": 0,
+      "TAMPERED_LOCALIZED": 0,
+      "UNSIGNED_TAMPERED": 0,
+      "UNPROTECTED_CLEAN": 5
+    }
+  },
+  "false_alarms": 0,
+  "missed_tampering": 0,
+  "abstentions": 0,
+  "transplantation_tests": "Not tested (out of project scope)",
+  "watermark_removal_tests": "Tested via JPEG Q70/Q50 / Gaussian Blur where coefficient disruption prevents extraction",
+  "replay_tests": "Not tested (requires temporal live feed)"
+}

@@ -89,7 +89,9 @@ def apply_format_conversion(image_rgb: np.ndarray, target_format: str = "WEBP", 
 
 
 def compute_bit_error_rate(orig_bytes: bytes, recovered_bytes: Optional[bytes]) -> Tuple[float, float]:
-    """Computes Bit Error Rate (BER) and Bit Accuracy between original and recovered byte streams."""
+    """Computes Decoded Bit Error Rate (BER) and Bit Accuracy between original and recovered byte streams.
+    Note: If recovered_bytes is None (e.g. CRC failure), returns (1.0, 0.0) reflecting decoded packet loss.
+    """
     orig_bits = bytes_to_bits(orig_bytes)
     if recovered_bytes is None:
         return 1.0, 0.0  # Total failure
@@ -107,6 +109,24 @@ def compute_bit_error_rate(orig_bytes: bytes, recovered_bytes: Optional[bytes]) 
     ber = float(errors / total_bits)
     accuracy = float(1.0 - ber)
     return round(ber, 4), round(accuracy, 4)
+
+
+def compute_raw_channel_ber(orig_bits: np.ndarray, raw_extracted_bits: np.ndarray) -> float:
+    """Computes the physical raw channel BER in the transform domain before error detection or voting.
+    Compares the cyclic embedded payload bits against raw extracted coefficient comparison bits.
+    """
+    if len(raw_extracted_bits) == 0 or len(orig_bits) == 0:
+        return 1.0
+    L = len(orig_bits)
+    num_cycles = len(raw_extracted_bits) // L
+    if num_cycles >= 1:
+        truncated = raw_extracted_bits[: num_cycles * L].reshape((num_cycles, L))
+        flips = int(np.sum(truncated != orig_bits))
+        return round(float(flips / (num_cycles * L)), 4)
+    else:
+        min_len = min(len(orig_bits), len(raw_extracted_bits))
+        flips = int(np.sum(orig_bits[:min_len] != raw_extracted_bits[:min_len]))
+        return round(float(flips / min_len), 4)
 
 
 class WatermarkBenchmarkEngine:

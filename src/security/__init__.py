@@ -3,7 +3,13 @@ Security, invisible watermarking, and cryptographic authentication subsystem.
 """
 from src.security.crypto import CryptoSigner, KeyManager, compute_image_sha256
 from src.security.payload import AuthenticationPayload
-from src.security.pipeline import ForensicInspectionResult, PipelineJointState, SelfAuthenticatingPipeline
+try:
+    from src.security.pipeline import ForensicInspectionResult, PipelineJointState, SelfAuthenticatingPipeline
+except ImportError:
+    ForensicInspectionResult = None
+    PipelineJointState = None
+    SelfAuthenticatingPipeline = None
+
 from src.security.verifier import (
     CryptographicVerificationResult,
     CryptographicVerifier,
@@ -32,3 +38,4 @@ __all__ = [
     "ForensicInspectionResult",
     "PipelineJointState",
 ]
+

@@ -248,24 +248,26 @@ class DCTWatermarker(BaseWatermarker):
             except Exception as e:
                 logger.debug(f"Direct DCT packet decode failed: {e}")
 
-        # Majority voting across repetition factors
-        if not crc_valid and capacity >= 200:
-            for rep in [2, 3, 4, 5, 6, 8]:
-                num_voted = capacity // rep
-                if num_voted < 80:
-                    continue
-                truncated = raw_bits_arr[: num_voted * rep].reshape((num_voted, rep))
-                voted_bits = (np.mean(truncated, axis=1) >= 0.5).astype(np.uint8)
-                voted_bytes = bits_to_bytes(voted_bits)
-                m_idx = voted_bytes.find(MAGIC_HEADER)
-                if m_idx != -1:
-                    try:
-                        parsed_payload = AuthenticationPayload.from_binary(voted_bytes[m_idx:])
-                        extracted_bytes = parsed_payload.to_binary()
-                        crc_valid = True
-                        break
-                    except Exception:
-                        continue
+        # Majority voting across repetition cycles
+        # In embed(), payload bits of length L are repeated cyclically: payload_bits[bit_idx % L]
+        # Therefore, bit j is located at positions j, j + L, j + 2L, ...
+        # Correct majority voting requires reshaping to (rep, L) and taking np.mean(axis=0)
+        if not crc_valid:
+            for cycle_len in [1096, 512]:
+                if capacity >= cycle_len * 2:
+                    rep = capacity // cycle_len
+                    truncated = raw_bits_arr[: rep * cycle_len].reshape((rep, cycle_len))
+                    voted_bits = (np.mean(truncated, axis=0) >= 0.5).astype(np.uint8)
+                    voted_bytes = bits_to_bytes(voted_bits)
+                    m_idx = voted_bytes.find(MAGIC_HEADER)
+                    if m_idx != -1:
+                        try:
+                            parsed_payload = AuthenticationPayload.from_binary(voted_bytes[m_idx:])
+                            extracted_bytes = parsed_payload.to_binary()
+                            crc_valid = True
+                            break
+                        except Exception:
+                            continue
 
         elapsed_ms = (time.perf_counter() - t_start) * 1000.0
 
@@ -276,6 +278,7 @@ class DCTWatermarker(BaseWatermarker):
             "capacity_bits": capacity,
             "magic_found": (magic_offset != -1),
             "payload_object": parsed_payload,
+            "raw_bits": raw_bits_arr,
             "extraction_time_ms": round(elapsed_ms, 2),
         }
 
